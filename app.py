@@ -1,4 +1,4 @@
-"""VeriVis Lite — Day 1 Streamlit Skeleton (Person B).
+"""VeriVis Lite — Streamlit Dashboard (Person B).
 
 Run locally with:
     streamlit run app.py
@@ -27,7 +27,7 @@ st.set_page_config(
 
 
 def get_sample_dataframe() -> pd.DataFrame:
-    """Return a small sample business dataset for Day 1 testing."""
+    """Return a small sample business dataset for quick testing."""
     return pd.DataFrame(
         {
             "Quarter": ["Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026"],
@@ -62,7 +62,7 @@ def build_quick_chart(
 
 
 def run_data_audit_safe(df: pd.DataFrame) -> tuple[list[dict[str, Any]], bool]:
-    """Safely call Person A's src.data_audit module if present; otherwise return a Day 1 stub."""
+    """Safely call Person A's src.data_audit module if present; otherwise return a stub."""
     try:
         from src import data_audit  # Owned by Person A
 
@@ -104,7 +104,7 @@ def run_data_audit_safe(df: pd.DataFrame) -> tuple[list[dict[str, Any]], bool]:
     return serialize_findings(placeholder), False
 
 
-def render_provenance_overlay(sentences: list[dict[str, str]]) -> None:
+def render_provenance_overlay(highlights: list[dict[str, str]]) -> None:
     """Render sentence-level green/amber/red provenance highlights for the caption."""
     style_map = {
         "verified": ("#dcfce7", "#166534", "#86efac", "Verified"),
@@ -112,15 +112,16 @@ def render_provenance_overlay(sentences: list[dict[str, str]]) -> None:
         "contradicted": ("#fee2e2", "#991b1b", "#fca5a5", "Contradicted / Unsupported"),
     }
 
-    if not sentences:
+    if not highlights:
         st.info("No caption text to highlight.")
         return
 
     st.caption("Legend: 🟢 Verified | 🟡 Needs Caveat | 🔴 Contradicted / Unsupported")
-    for item in sentences:
+    for item in highlights:
         status = item.get("status", "caveat")
         bg, fg, border, badge = style_map.get(status, style_map["caveat"])
-        safe_text = html.escape(item.get("text", ""))
+        sentence_text = item.get("sentence") or item.get("text", "")
+        safe_text = html.escape(sentence_text)
         safe_reason = html.escape(item.get("reason", ""))
         st.markdown(
             f"""
@@ -183,7 +184,7 @@ def render_findings_by_layer(findings: list[dict[str, Any]]) -> None:
 
 def main() -> None:
     st.title("VeriVis Lite")
-    st.caption("Visual, statistical, and narrative chart misinformation auditor — Day 1 Baseline")
+    st.caption("Visual, statistical, and narrative chart misinformation auditor")
 
     # --- Sidebar Inputs ---
     with st.sidebar:
@@ -203,6 +204,10 @@ def main() -> None:
             index=0,
         )
 
+        columns = list(df.columns)
+        numeric_cols = list(df.select_dtypes(include="number").columns) or columns
+        selected_y_col: str | None = numeric_cols[0] if numeric_cols else None
+
         fig_dict: dict[str, Any] | None = None
         if chart_mode == "Upload Plotly JSON":
             json_file = st.file_uploader("Upload Plotly figure JSON", type=["json"])
@@ -214,25 +219,25 @@ def main() -> None:
                     st.error(f"Invalid JSON file: {exc}")
             else:
                 st.info("Upload a `.json` file or switch to Quick Chart Builder.")
+            if numeric_cols:
+                selected_y_col = st.selectbox("Target numeric column (for caption check)", numeric_cols, index=0)
         else:
-            columns = list(df.columns)
-            numeric_cols = list(df.select_dtypes(include="number").columns) or columns
             x_col = st.selectbox("X-axis column", columns, index=0)
             y_default = columns.index(numeric_cols[0]) if numeric_cols[0] in columns else 0
-            y_col = st.selectbox("Y-axis column", columns, index=y_default)
+            selected_y_col = st.selectbox("Y-axis column", columns, index=y_default)
             chart_type = st.selectbox("Chart type", ["Bar", "Line", "Scatter"], index=0)
             truncate_demo = st.checkbox(
                 "Simulate truncated Y-axis (Bar chart)",
                 value=True,
-                help="Useful for testing the Original vs. Repaired view on Day 1.",
+                help="Useful for testing the Original vs. Repaired view.",
             )
-            fig_dict = build_quick_chart(df, x_col, y_col, chart_type, truncate_demo)
+            fig_dict = build_quick_chart(df, x_col, selected_y_col, chart_type, truncate_demo)
 
         st.header("3. Written Caption")
         default_caption = (
-            "Revenue grew steadily from Q1 to Q4 2026. "
+            "Revenue grew from 92 in Q1 2026 to 101.5 in Q4 2026. "
             "Higher ad spend directly drove the Q4 revenue jump. "
-            "Profits tripled over the same period."
+            "Profits jumped by 300% to hit 500."
         )
         caption = st.text_area("Chart caption / summary", value=default_caption, height=130)
 
@@ -250,7 +255,7 @@ def main() -> None:
     data_findings, data_module_connected = run_data_audit_safe(df)
     vis_findings = run_vis_audit(fig_dict)
     repaired_fig_dict = repair_chart(fig_dict)
-    narrative_result = run_narrative_audit(caption, df)
+    narrative_result = run_narrative_audit(caption, df, y_col=selected_y_col)
     narrative_findings = narrative_result.get("findings", [])
 
     all_findings = data_findings + vis_findings + narrative_findings
@@ -264,7 +269,7 @@ def main() -> None:
     col_pass.metric("Checks Passed", trust_summary.pass_count)
 
     if not data_module_connected:
-        st.caption("ℹ️ `src/data_audit.py` (Person A) not detected yet — showing Day 1 placeholder for the Data layer.")
+        st.caption("ℹ️ `src/data_audit.py` (Person A) not merged yet — showing placeholder for the Data layer.")
 
     # --- Side-by-Side Original vs. Repaired Charts ---
     st.subheader("Original vs. Auto-Repaired Chart")
@@ -278,7 +283,7 @@ def main() -> None:
 
     # --- Caption Provenance Overlay ---
     st.subheader("Caption Provenance Overlay")
-    render_provenance_overlay(narrative_result.get("sentences", []))
+    render_provenance_overlay(narrative_result.get("highlights", []))
 
     # --- Findings Table Grouped by Layer ---
     st.subheader("Audit Findings by Layer")
