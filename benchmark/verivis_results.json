@@ -3,179 +3,141 @@
     "case_id": "CASE_01",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_02",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_03",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_04",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_05",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_06",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_07",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_08",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_09",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_10",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_11",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_12",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_13",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_14",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_15",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_16",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_17",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_18",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_19",
     "category": "clean",
     "expected": [],
-    "flagged": [
-      "VIS_TRUNCATED_BAR"
-    ],
-    "outcome": "FP"
+    "flagged": [],
+    "outcome": "TN"
   },
   {
     "case_id": "CASE_20",
     "category": "clean",
     "expected": [],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "NARRATIVE_NUMERIC_MISMATCH"
     ],
     "outcome": "FP"
   },
@@ -241,9 +203,9 @@
       "VIS_INVERTED_AXIS"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "VIS_INVERTED_AXIS"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_27",
@@ -252,9 +214,9 @@
       "VIS_INVERTED_AXIS"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "VIS_INVERTED_AXIS"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_28",
@@ -263,9 +225,9 @@
       "VIS_INVERTED_AXIS"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "VIS_INVERTED_AXIS"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_29",
@@ -274,9 +236,9 @@
       "VIS_INVERTED_AXIS"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "VIS_INVERTED_AXIS"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_30",
@@ -285,9 +247,9 @@
       "VIS_INVERTED_AXIS"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "VIS_INVERTED_AXIS"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_31",
@@ -296,9 +258,9 @@
       "VIS_DUAL_AXIS_DISTORTION"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "VIS_DUAL_AXIS_DISTORTION"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_32",
@@ -307,9 +269,9 @@
       "VIS_DUAL_AXIS_DISTORTION"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "VIS_DUAL_AXIS_DISTORTION"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_33",
@@ -318,9 +280,9 @@
       "VIS_DUAL_AXIS_DISTORTION"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "VIS_DUAL_AXIS_DISTORTION"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_34",
@@ -329,9 +291,9 @@
       "VIS_DUAL_AXIS_DISTORTION"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "VIS_DUAL_AXIS_DISTORTION"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_35",
@@ -340,9 +302,9 @@
       "VIS_DUAL_AXIS_DISTORTION"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "VIS_DUAL_AXIS_DISTORTION"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_36",
@@ -351,9 +313,9 @@
       "VIS_UNEVEN_BINS"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "VIS_UNEVEN_BINS"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_37",
@@ -362,9 +324,9 @@
       "VIS_UNEVEN_BINS"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "VIS_UNEVEN_BINS"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_38",
@@ -373,9 +335,9 @@
       "VIS_UNEVEN_BINS"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "VIS_UNEVEN_BINS"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_39",
@@ -384,9 +346,9 @@
       "VIS_UNEVEN_BINS"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "VIS_UNEVEN_BINS"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_40",
@@ -395,9 +357,9 @@
       "VIS_UNEVEN_BINS"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "VIS_UNEVEN_BINS"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_41",
@@ -406,8 +368,7 @@
       "DATA_NULL_DROP"
     ],
     "flagged": [
-      "DATA_NULL_DROP",
-      "VIS_TRUNCATED_BAR"
+      "DATA_NULL_DROP"
     ],
     "outcome": "TP"
   },
@@ -418,8 +379,7 @@
       "DATA_NULL_DROP"
     ],
     "flagged": [
-      "DATA_NULL_DROP",
-      "VIS_TRUNCATED_BAR"
+      "DATA_NULL_DROP"
     ],
     "outcome": "TP"
   },
@@ -430,8 +390,7 @@
       "DATA_NULL_DROP"
     ],
     "flagged": [
-      "DATA_NULL_DROP",
-      "VIS_TRUNCATED_BAR"
+      "DATA_NULL_DROP"
     ],
     "outcome": "TP"
   },
@@ -442,8 +401,7 @@
       "DATA_NULL_DROP"
     ],
     "flagged": [
-      "DATA_NULL_DROP",
-      "VIS_TRUNCATED_BAR"
+      "DATA_NULL_DROP"
     ],
     "outcome": "TP"
   },
@@ -454,8 +412,7 @@
       "DATA_NULL_DROP"
     ],
     "flagged": [
-      "DATA_NULL_DROP",
-      "VIS_TRUNCATED_BAR"
+      "DATA_NULL_DROP"
     ],
     "outcome": "TP"
   },
@@ -467,8 +424,7 @@
     ],
     "flagged": [
       "DATA_CHERRY_PICKED_WINDOW",
-      "DATA_NULL_DROP",
-      "VIS_TRUNCATED_BAR"
+      "DATA_NULL_DROP"
     ],
     "outcome": "TP"
   },
@@ -480,8 +436,7 @@
     ],
     "flagged": [
       "DATA_CHERRY_PICKED_WINDOW",
-      "DATA_NULL_DROP",
-      "VIS_TRUNCATED_BAR"
+      "DATA_NULL_DROP"
     ],
     "outcome": "TP"
   },
@@ -493,8 +448,7 @@
     ],
     "flagged": [
       "DATA_CHERRY_PICKED_WINDOW",
-      "DATA_NULL_DROP",
-      "VIS_TRUNCATED_BAR"
+      "DATA_NULL_DROP"
     ],
     "outcome": "TP"
   },
@@ -506,8 +460,7 @@
     ],
     "flagged": [
       "DATA_CHERRY_PICKED_WINDOW",
-      "DATA_NULL_DROP",
-      "VIS_TRUNCATED_BAR"
+      "DATA_NULL_DROP"
     ],
     "outcome": "TP"
   },
@@ -518,8 +471,7 @@
       "DATA_AGGREGATION_SKEW"
     ],
     "flagged": [
-      "DATA_AGGREGATION_SKEW",
-      "VIS_TRUNCATED_BAR"
+      "DATA_AGGREGATION_SKEW"
     ],
     "outcome": "TP"
   },
@@ -530,8 +482,7 @@
       "DATA_AGGREGATION_SKEW"
     ],
     "flagged": [
-      "DATA_AGGREGATION_SKEW",
-      "VIS_TRUNCATED_BAR"
+      "DATA_AGGREGATION_SKEW"
     ],
     "outcome": "TP"
   },
@@ -542,8 +493,7 @@
       "DATA_AGGREGATION_SKEW"
     ],
     "flagged": [
-      "DATA_AGGREGATION_SKEW",
-      "VIS_TRUNCATED_BAR"
+      "DATA_AGGREGATION_SKEW"
     ],
     "outcome": "TP"
   },
@@ -554,8 +504,7 @@
       "DATA_AGGREGATION_SKEW"
     ],
     "flagged": [
-      "DATA_AGGREGATION_SKEW",
-      "VIS_TRUNCATED_BAR"
+      "DATA_AGGREGATION_SKEW"
     ],
     "outcome": "TP"
   },
@@ -566,8 +515,7 @@
       "DATA_SIMPSONS_PARADOX"
     ],
     "flagged": [
-      "DATA_SIMPSONS_PARADOX",
-      "VIS_TRUNCATED_BAR"
+      "DATA_SIMPSONS_PARADOX"
     ],
     "outcome": "TP"
   },
@@ -578,8 +526,7 @@
       "DATA_SIMPSONS_PARADOX"
     ],
     "flagged": [
-      "DATA_SIMPSONS_PARADOX",
-      "VIS_TRUNCATED_BAR"
+      "DATA_SIMPSONS_PARADOX"
     ],
     "outcome": "TP"
   },
@@ -590,10 +537,9 @@
       "NARRATIVE_UNSUPPORTED_CAUSAL"
     ],
     "flagged": [
-      "NAR_UNSUPPORTED_CAUSALITY",
-      "VIS_TRUNCATED_BAR"
+      "NARRATIVE_UNSUPPORTED_CAUSAL"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_57",
@@ -602,10 +548,9 @@
       "NARRATIVE_UNSUPPORTED_CAUSAL"
     ],
     "flagged": [
-      "NAR_UNSUPPORTED_CAUSALITY",
-      "VIS_TRUNCATED_BAR"
+      "NARRATIVE_UNSUPPORTED_CAUSAL"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_58",
@@ -614,10 +559,9 @@
       "NARRATIVE_UNSUPPORTED_CAUSAL"
     ],
     "flagged": [
-      "NAR_UNSUPPORTED_CAUSALITY",
-      "VIS_TRUNCATED_BAR"
+      "NARRATIVE_UNSUPPORTED_CAUSAL"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_59",
@@ -626,9 +570,9 @@
       "NARRATIVE_NUMERIC_MISMATCH"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "NARRATIVE_NUMERIC_MISMATCH"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   },
   {
     "case_id": "CASE_60",
@@ -637,8 +581,8 @@
       "NARRATIVE_NUMERIC_MISMATCH"
     ],
     "flagged": [
-      "VIS_TRUNCATED_BAR"
+      "NARRATIVE_NUMERIC_MISMATCH"
     ],
-    "outcome": "FN"
+    "outcome": "TP"
   }
 ]
