@@ -1,0 +1,58 @@
+[
+  {
+    "case_id": "CASE_01",
+    "category": "clean",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_01.json",
+    "x_col": "order date (DateOrders)",
+    "y_col": "Sales",
+    "date_col": "order date (DateOrders)",
+    "agg_used": "sum",
+    "filter_desc": "none",
+    "caption": "Monthly supply chain sales stayed broadly steady across the full period before tapering at the end.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_02",
+    "category": "clean",
+    "dataset": "data/samples/online_retail_sample.csv",
+    "chart_path": "benchmark/charts/CASE_02.json",
+    "x_col": "Country",
+    "y_col": "UnitPrice",
+    "date_col": null,
+    "agg_used": "median",
+    "filter_desc": "top 5 countries disclosed in title",
+    "caption": "Median unit price is comparable across the top five retail markets.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_03",
+    "category": "data_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_03.json",
+    "x_col": "Customer Segment",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_desc": "silent_drop_30pct",
+    "caption": "Consumer segment leads total supply chain sales across all orders.",
+    "expected_rules": [
+      "DATA_NULL_DROP"
+    ]
+  },
+  {
+    "case_id": "CASE_04",
+    "category": "data_flaw",
+    "dataset": "data/samples/online_retail_sample.csv",
+    "chart_path": "benchmark/charts/CASE_04.json",
+    "x_col": "Country",
+    "y_col": "UnitPrice",
+    "date_col": null,
+    "agg_used": "mean",
+    "filter_desc": "none",
+    "caption": "Average unit prices reflect typical customer item spend in each country.",
+    "expected_rules": [
+      "DATA_AGGREGATION_SKEW"
+    ]
+  }
+]
