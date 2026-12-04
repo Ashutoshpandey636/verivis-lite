@@ -4,55 +4,993 @@
     "category": "clean",
     "dataset": "data/samples/supply_chain_sample.csv",
     "chart_path": "benchmark/charts/CASE_01.json",
-    "x_col": "order date (DateOrders)",
+    "x_col": "Market",
     "y_col": "Sales",
-    "date_col": "order date (DateOrders)",
+    "date_col": null,
     "agg_used": "sum",
-    "filter_desc": "none",
-    "caption": "Monthly supply chain sales stayed broadly steady across the full period before tapering at the end.",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Summary of sum Sales across Market categories in the full supply chain dataset.",
     "expected_rules": []
   },
   {
     "case_id": "CASE_02",
     "category": "clean",
-    "dataset": "data/samples/online_retail_sample.csv",
-    "chart_path": "benchmark/charts/CASE_02.json",
-    "x_col": "Country",
-    "y_col": "UnitPrice",
-    "date_col": null,
-    "agg_used": "median",
-    "filter_desc": "top 5 countries disclosed in title",
-    "caption": "Median unit price is comparable across the top five retail markets.",
-    "expected_rules": []
-  },
-  {
-    "case_id": "CASE_03",
-    "category": "data_flaw",
     "dataset": "data/samples/supply_chain_sample.csv",
-    "chart_path": "benchmark/charts/CASE_03.json",
+    "chart_path": "benchmark/charts/CASE_02.json",
     "x_col": "Customer Segment",
     "y_col": "Sales",
     "date_col": null,
     "agg_used": "sum",
-    "filter_desc": "silent_drop_30pct",
-    "caption": "Consumer segment leads total supply chain sales across all orders.",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Summary of sum Sales across Customer Segment categories in the full supply chain dataset.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_03",
+    "category": "clean",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_03.json",
+    "x_col": "Shipping Mode",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Summary of sum Sales across Shipping Mode categories in the full supply chain dataset.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_04",
+    "category": "clean",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_04.json",
+    "x_col": "Delivery Status",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Summary of sum Sales across Delivery Status categories in the full supply chain dataset.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_05",
+    "category": "clean",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_05.json",
+    "x_col": "Order Status",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Summary of sum Sales across Order Status categories in the full supply chain dataset.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_06",
+    "category": "clean",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_06.json",
+    "x_col": "Type",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Summary of sum Sales across Type categories in the full supply chain dataset.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_07",
+    "category": "clean",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_07.json",
+    "x_col": "Department Name",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Summary of sum Sales across Department Name categories in the full supply chain dataset.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_08",
+    "category": "clean",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_08.json",
+    "x_col": "Order Region",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "median",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Summary of median Sales across Order Region categories in the full supply chain dataset.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_09",
+    "category": "clean",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_09.json",
+    "x_col": "Shipping Mode",
+    "y_col": "Days for shipping (real)",
+    "date_col": null,
+    "agg_used": "median",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Summary of median Days for shipping (real) across Shipping Mode categories in the full supply chain dataset.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_10",
+    "category": "clean",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_10.json",
+    "x_col": "Market",
+    "y_col": "Order Profit Per Order",
+    "date_col": null,
+    "agg_used": "median",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Summary of median Order Profit Per Order across Market categories in the full supply chain dataset.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_11",
+    "category": "clean",
+    "dataset": "data/samples/online_retail_sample.csv",
+    "chart_path": "benchmark/charts/CASE_11.json",
+    "x_col": "Country",
+    "y_col": "UnitPrice",
+    "date_col": null,
+    "agg_used": "median",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Median UnitPrice across top countries.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_12",
+    "category": "clean",
+    "dataset": "data/samples/online_retail_sample.csv",
+    "chart_path": "benchmark/charts/CASE_12.json",
+    "x_col": "Country",
+    "y_col": "Quantity",
+    "date_col": null,
+    "agg_used": "median",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Median Quantity ordered across top countries.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_13",
+    "category": "clean",
+    "dataset": "data/samples/online_retail_sample.csv",
+    "chart_path": "benchmark/charts/CASE_13.json",
+    "x_col": "Country",
+    "y_col": "UnitPrice",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Total UnitPrice sum across top countries.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_14",
+    "category": "clean",
+    "dataset": "data/samples/online_retail_sample.csv",
+    "chart_path": "benchmark/charts/CASE_14.json",
+    "x_col": "Country",
+    "y_col": "Quantity",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Total Quantity ordered across top countries.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_15",
+    "category": "clean",
+    "dataset": "data/samples/online_retail_sample.csv",
+    "chart_path": "benchmark/charts/CASE_15.json",
+    "x_col": "Country",
+    "y_col": "UnitPrice",
+    "date_col": null,
+    "agg_used": "count",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Order line count across top countries.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_16",
+    "category": "clean",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_16.json",
+    "x_col": "order date (DateOrders)",
+    "y_col": "Sales",
+    "date_col": "order date (DateOrders)",
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Full-period monthly trend for Sales across all available orders.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_17",
+    "category": "clean",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_17.json",
+    "x_col": "order date (DateOrders)",
+    "y_col": "Order Item Quantity",
+    "date_col": "order date (DateOrders)",
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Full-period monthly trend for Order Item Quantity across all available orders.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_18",
+    "category": "clean",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_18.json",
+    "x_col": "order date (DateOrders)",
+    "y_col": "Order Profit Per Order",
+    "date_col": "order date (DateOrders)",
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Full-period monthly trend for Order Profit Per Order across all available orders.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_19",
+    "category": "clean",
+    "dataset": "data/samples/online_retail_sample.csv",
+    "chart_path": "benchmark/charts/CASE_19.json",
+    "x_col": "UnitPrice",
+    "y_col": "UnitPrice",
+    "date_col": null,
+    "agg_used": "count",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Uniformly binned distribution of UnitPrice between 0 and 50.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_20",
+    "category": "clean",
+    "dataset": "data/samples/online_retail_sample.csv",
+    "chart_path": "benchmark/charts/CASE_20.json",
+    "x_col": "Quantity",
+    "y_col": "Quantity",
+    "date_col": null,
+    "agg_used": "count",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Uniformly binned distribution of Quantity between 0 and 50.",
+    "expected_rules": []
+  },
+  {
+    "case_id": "CASE_21",
+    "category": "visual_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_21.json",
+    "x_col": "Market",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Sales performance across Market categories.",
+    "expected_rules": [
+      "VIS_TRUNCATED_BAR"
+    ]
+  },
+  {
+    "case_id": "CASE_22",
+    "category": "visual_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_22.json",
+    "x_col": "Customer Segment",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Sales performance across Customer Segment categories.",
+    "expected_rules": [
+      "VIS_TRUNCATED_BAR"
+    ]
+  },
+  {
+    "case_id": "CASE_23",
+    "category": "visual_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_23.json",
+    "x_col": "Shipping Mode",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Sales performance across Shipping Mode categories.",
+    "expected_rules": [
+      "VIS_TRUNCATED_BAR"
+    ]
+  },
+  {
+    "case_id": "CASE_24",
+    "category": "visual_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_24.json",
+    "x_col": "Delivery Status",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Sales performance across Delivery Status categories.",
+    "expected_rules": [
+      "VIS_TRUNCATED_BAR"
+    ]
+  },
+  {
+    "case_id": "CASE_25",
+    "category": "visual_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_25.json",
+    "x_col": "Type",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Sales performance across Type categories.",
+    "expected_rules": [
+      "VIS_TRUNCATED_BAR"
+    ]
+  },
+  {
+    "case_id": "CASE_26",
+    "category": "visual_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_26.json",
+    "x_col": "Market",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Sales comparison across Market segments.",
+    "expected_rules": [
+      "VIS_INVERTED_AXIS"
+    ]
+  },
+  {
+    "case_id": "CASE_27",
+    "category": "visual_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_27.json",
+    "x_col": "Customer Segment",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Sales comparison across Customer Segment segments.",
+    "expected_rules": [
+      "VIS_INVERTED_AXIS"
+    ]
+  },
+  {
+    "case_id": "CASE_28",
+    "category": "visual_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_28.json",
+    "x_col": "Shipping Mode",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Sales comparison across Shipping Mode segments.",
+    "expected_rules": [
+      "VIS_INVERTED_AXIS"
+    ]
+  },
+  {
+    "case_id": "CASE_29",
+    "category": "visual_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_29.json",
+    "x_col": "Department Name",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Sales comparison across Department Name segments.",
+    "expected_rules": [
+      "VIS_INVERTED_AXIS"
+    ]
+  },
+  {
+    "case_id": "CASE_30",
+    "category": "visual_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_30.json",
+    "x_col": "Type",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Sales comparison across Type segments.",
+    "expected_rules": [
+      "VIS_INVERTED_AXIS"
+    ]
+  },
+  {
+    "case_id": "CASE_31",
+    "category": "visual_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_31.json",
+    "x_col": "Market",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Comparison of sales and order quantity across Market.",
+    "expected_rules": [
+      "VIS_DUAL_AXIS_DISTORTION"
+    ]
+  },
+  {
+    "case_id": "CASE_32",
+    "category": "visual_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_32.json",
+    "x_col": "Customer Segment",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Comparison of sales and order quantity across Customer Segment.",
+    "expected_rules": [
+      "VIS_DUAL_AXIS_DISTORTION"
+    ]
+  },
+  {
+    "case_id": "CASE_33",
+    "category": "visual_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_33.json",
+    "x_col": "Shipping Mode",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Comparison of sales and order quantity across Shipping Mode.",
+    "expected_rules": [
+      "VIS_DUAL_AXIS_DISTORTION"
+    ]
+  },
+  {
+    "case_id": "CASE_34",
+    "category": "visual_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_34.json",
+    "x_col": "Delivery Status",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Comparison of sales and order quantity across Delivery Status.",
+    "expected_rules": [
+      "VIS_DUAL_AXIS_DISTORTION"
+    ]
+  },
+  {
+    "case_id": "CASE_35",
+    "category": "visual_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_35.json",
+    "x_col": "Type",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Comparison of sales and order quantity across Type.",
+    "expected_rules": [
+      "VIS_DUAL_AXIS_DISTORTION"
+    ]
+  },
+  {
+    "case_id": "CASE_36",
+    "category": "visual_flaw",
+    "dataset": "data/samples/online_retail_sample.csv",
+    "chart_path": "benchmark/charts/CASE_36.json",
+    "x_col": "UnitPrice",
+    "y_col": "Quantity",
+    "date_col": null,
+    "agg_used": "count",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Order counts appear evenly distributed across price brackets.",
+    "expected_rules": [
+      "VIS_UNEVEN_BINS"
+    ]
+  },
+  {
+    "case_id": "CASE_37",
+    "category": "visual_flaw",
+    "dataset": "data/samples/online_retail_sample.csv",
+    "chart_path": "benchmark/charts/CASE_37.json",
+    "x_col": "UnitPrice",
+    "y_col": "Quantity",
+    "date_col": null,
+    "agg_used": "count",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Order counts appear evenly distributed across price brackets.",
+    "expected_rules": [
+      "VIS_UNEVEN_BINS"
+    ]
+  },
+  {
+    "case_id": "CASE_38",
+    "category": "visual_flaw",
+    "dataset": "data/samples/online_retail_sample.csv",
+    "chart_path": "benchmark/charts/CASE_38.json",
+    "x_col": "UnitPrice",
+    "y_col": "Quantity",
+    "date_col": null,
+    "agg_used": "count",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Order counts appear evenly distributed across price brackets.",
+    "expected_rules": [
+      "VIS_UNEVEN_BINS"
+    ]
+  },
+  {
+    "case_id": "CASE_39",
+    "category": "visual_flaw",
+    "dataset": "data/samples/online_retail_sample.csv",
+    "chart_path": "benchmark/charts/CASE_39.json",
+    "x_col": "UnitPrice",
+    "y_col": "Quantity",
+    "date_col": null,
+    "agg_used": "count",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Order counts appear evenly distributed across price brackets.",
+    "expected_rules": [
+      "VIS_UNEVEN_BINS"
+    ]
+  },
+  {
+    "case_id": "CASE_40",
+    "category": "visual_flaw",
+    "dataset": "data/samples/online_retail_sample.csv",
+    "chart_path": "benchmark/charts/CASE_40.json",
+    "x_col": "UnitPrice",
+    "y_col": "Quantity",
+    "date_col": null,
+    "agg_used": "count",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Order counts appear evenly distributed across price brackets.",
+    "expected_rules": [
+      "VIS_UNEVEN_BINS"
+    ]
+  },
+  {
+    "case_id": "CASE_41",
+    "category": "data_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_41.json",
+    "x_col": "Customer Segment",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "drop_frac",
+      "frac": 0.8,
+      "seed": 1
+    },
+    "caption": "Total sales by customer segment across all company orders.",
     "expected_rules": [
       "DATA_NULL_DROP"
     ]
   },
   {
-    "case_id": "CASE_04",
+    "case_id": "CASE_42",
+    "category": "data_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_42.json",
+    "x_col": "Customer Segment",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "drop_frac",
+      "frac": 0.75,
+      "seed": 2
+    },
+    "caption": "Total sales by customer segment across all company orders.",
+    "expected_rules": [
+      "DATA_NULL_DROP"
+    ]
+  },
+  {
+    "case_id": "CASE_43",
+    "category": "data_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_43.json",
+    "x_col": "Customer Segment",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "drop_frac",
+      "frac": 0.7,
+      "seed": 3
+    },
+    "caption": "Total sales by customer segment across all company orders.",
+    "expected_rules": [
+      "DATA_NULL_DROP"
+    ]
+  },
+  {
+    "case_id": "CASE_44",
+    "category": "data_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_44.json",
+    "x_col": "Customer Segment",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "drop_frac",
+      "frac": 0.65,
+      "seed": 4
+    },
+    "caption": "Total sales by customer segment across all company orders.",
+    "expected_rules": [
+      "DATA_NULL_DROP"
+    ]
+  },
+  {
+    "case_id": "CASE_45",
+    "category": "data_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_45.json",
+    "x_col": "Customer Segment",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "drop_frac",
+      "frac": 0.6,
+      "seed": 5
+    },
+    "caption": "Total sales by customer segment across all company orders.",
+    "expected_rules": [
+      "DATA_NULL_DROP"
+    ]
+  },
+  {
+    "case_id": "CASE_46",
+    "category": "data_flaw",
+    "dataset": "benchmark/extra_data/cherry_pick_1.csv",
+    "chart_path": "benchmark/charts/CASE_46.json",
+    "x_col": "date",
+    "y_col": "Revenue",
+    "date_col": "date",
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "head_n",
+      "n": 4
+    },
+    "caption": "Revenue is on a strong upward growth trajectory.",
+    "expected_rules": [
+      "DATA_CHERRY_PICKED_WINDOW"
+    ]
+  },
+  {
+    "case_id": "CASE_47",
+    "category": "data_flaw",
+    "dataset": "benchmark/extra_data/cherry_pick_2.csv",
+    "chart_path": "benchmark/charts/CASE_47.json",
+    "x_col": "date",
+    "y_col": "Revenue",
+    "date_col": "date",
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "head_n",
+      "n": 4
+    },
+    "caption": "Revenue is on a strong upward growth trajectory.",
+    "expected_rules": [
+      "DATA_CHERRY_PICKED_WINDOW"
+    ]
+  },
+  {
+    "case_id": "CASE_48",
+    "category": "data_flaw",
+    "dataset": "benchmark/extra_data/cherry_pick_3.csv",
+    "chart_path": "benchmark/charts/CASE_48.json",
+    "x_col": "date",
+    "y_col": "Revenue",
+    "date_col": "date",
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "head_n",
+      "n": 4
+    },
+    "caption": "Revenue is on a strong upward growth trajectory.",
+    "expected_rules": [
+      "DATA_CHERRY_PICKED_WINDOW"
+    ]
+  },
+  {
+    "case_id": "CASE_49",
+    "category": "data_flaw",
+    "dataset": "benchmark/extra_data/cherry_pick_4.csv",
+    "chart_path": "benchmark/charts/CASE_49.json",
+    "x_col": "date",
+    "y_col": "Revenue",
+    "date_col": "date",
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "head_n",
+      "n": 4
+    },
+    "caption": "Revenue is on a strong upward growth trajectory.",
+    "expected_rules": [
+      "DATA_CHERRY_PICKED_WINDOW"
+    ]
+  },
+  {
+    "case_id": "CASE_50",
     "category": "data_flaw",
     "dataset": "data/samples/online_retail_sample.csv",
-    "chart_path": "benchmark/charts/CASE_04.json",
+    "chart_path": "benchmark/charts/CASE_50.json",
     "x_col": "Country",
     "y_col": "UnitPrice",
     "date_col": null,
     "agg_used": "mean",
-    "filter_desc": "none",
-    "caption": "Average unit prices reflect typical customer item spend in each country.",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Average UnitPrice represents typical performance per Country.",
     "expected_rules": [
       "DATA_AGGREGATION_SKEW"
+    ]
+  },
+  {
+    "case_id": "CASE_51",
+    "category": "data_flaw",
+    "dataset": "data/samples/online_retail_sample.csv",
+    "chart_path": "benchmark/charts/CASE_51.json",
+    "x_col": "Country",
+    "y_col": "Quantity",
+    "date_col": null,
+    "agg_used": "mean",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Average Quantity represents typical performance per Country.",
+    "expected_rules": [
+      "DATA_AGGREGATION_SKEW"
+    ]
+  },
+  {
+    "case_id": "CASE_52",
+    "category": "data_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_52.json",
+    "x_col": "Market",
+    "y_col": "Order Profit Per Order",
+    "date_col": null,
+    "agg_used": "mean",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Average Order Profit Per Order represents typical performance per Market.",
+    "expected_rules": [
+      "DATA_AGGREGATION_SKEW"
+    ]
+  },
+  {
+    "case_id": "CASE_53",
+    "category": "data_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_53.json",
+    "x_col": "Customer Segment",
+    "y_col": "Order Item Discount",
+    "date_col": null,
+    "agg_used": "mean",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Average Order Item Discount represents typical performance per Customer Segment.",
+    "expected_rules": [
+      "DATA_AGGREGATION_SKEW"
+    ]
+  },
+  {
+    "case_id": "CASE_54",
+    "category": "data_flaw",
+    "dataset": "benchmark/extra_data/simpson_1.csv",
+    "chart_path": "benchmark/charts/CASE_54.json",
+    "x_col": "Discount",
+    "y_col": "Margin",
+    "date_col": null,
+    "agg_used": "none",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Higher discounts are positively associated with higher profit margins overall.",
+    "expected_rules": [
+      "DATA_SIMPSONS_PARADOX"
+    ]
+  },
+  {
+    "case_id": "CASE_55",
+    "category": "data_flaw",
+    "dataset": "benchmark/extra_data/simpson_2.csv",
+    "chart_path": "benchmark/charts/CASE_55.json",
+    "x_col": "Discount",
+    "y_col": "Margin",
+    "date_col": null,
+    "agg_used": "none",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Higher discounts are positively associated with higher profit margins overall.",
+    "expected_rules": [
+      "DATA_SIMPSONS_PARADOX"
+    ]
+  },
+  {
+    "case_id": "CASE_56",
+    "category": "narrative_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_56.json",
+    "x_col": "Customer Segment",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Standard Class shipping caused a massive surge in total customer sales.",
+    "expected_rules": [
+      "NARRATIVE_UNSUPPORTED_CAUSAL"
+    ]
+  },
+  {
+    "case_id": "CASE_57",
+    "category": "narrative_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_57.json",
+    "x_col": "Customer Segment",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Higher discounts directly drove customer loyalty and resulted in higher profits.",
+    "expected_rules": [
+      "NARRATIVE_UNSUPPORTED_CAUSAL"
+    ]
+  },
+  {
+    "case_id": "CASE_58",
+    "category": "narrative_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_58.json",
+    "x_col": "Customer Segment",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Regional marketing spend led to and proved record Q4 order volume.",
+    "expected_rules": [
+      "NARRATIVE_UNSUPPORTED_CAUSAL"
+    ]
+  },
+  {
+    "case_id": "CASE_59",
+    "category": "narrative_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_59.json",
+    "x_col": "Customer Segment",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Average supply chain order sales reached 9950.00 across all customers.",
+    "expected_rules": [
+      "NARRATIVE_NUMERIC_MISMATCH"
+    ]
+  },
+  {
+    "case_id": "CASE_60",
+    "category": "narrative_flaw",
+    "dataset": "data/samples/supply_chain_sample.csv",
+    "chart_path": "benchmark/charts/CASE_60.json",
+    "x_col": "Customer Segment",
+    "y_col": "Sales",
+    "date_col": null,
+    "agg_used": "sum",
+    "filter_spec": {
+      "type": "none"
+    },
+    "caption": "Median supply chain order sales exceeded 4500.00 in every segment.",
+    "expected_rules": [
+      "NARRATIVE_NUMERIC_MISMATCH"
     ]
   }
 ]
