@@ -1,9 +1,10 @@
-"""VeriVis Lite — End-to-End 3-Layer Audit Dashboard (Person B — Day 4).
+"""VeriVis Lite — End-to-End 3-Layer Audit Dashboard + Live AI Copilot Guardrail (Person B — Day 5).
 
 Integrates:
 - Layer 1: Data Integrity (src/data_audit.py — Person A)
 - Layer 2: Visual Design Linter & Auto-Repair (src/vis_linter.py — Person B)
 - Layer 3: Narrative & Caption Provenance (src/narrative_audit.py — Person B)
+- Prize Upgrade #1: Live AI Copilot Guardrail Tab (Offline-safe Demo Copilot + Optional Gemini API)
 
 Run locally with:
     streamlit run app.py
@@ -15,6 +16,7 @@ import base64
 import html
 import inspect
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -30,6 +32,14 @@ from src.vis_linter import repair_chart, run_vis_audit
 
 REPO_ROOT = Path(__file__).resolve().parent
 BENCHMARK_CASES_PATH = REPO_ROOT / "benchmark" / "cases.json"
+SUPPLY_CHAIN_PATH = REPO_ROOT / "data" / "samples" / "supply_chain_sample.csv"
+ONLINE_RETAIL_PATH = REPO_ROOT / "data" / "samples" / "online_retail_sample.csv"
+
+EXECUTIVE_PROMPTS = [
+    "Show me top segment sales with a punchy chart",
+    "Highlight our strongest revenue growth window",
+    "Compare average item prices across countries",
+]
 
 st.set_page_config(
     page_title="VeriVis Lite — Chart & Narrative Auditor",
@@ -38,13 +48,16 @@ st.set_page_config(
 )
 
 
-def _render_plotly(fig: go.Figure) -> None:
+def _render_plotly(fig: go.Figure, key: str | None = None) -> None:
     """Render a Plotly figure cleanly across Streamlit versions without deprecation warnings."""
     params = inspect.signature(st.plotly_chart).parameters
+    kwargs: dict[str, Any] = {}
+    if key is not None:
+        kwargs["key"] = key
     if "width" in params:
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, width="stretch", **kwargs)
     else:
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, use_container_width=True, **kwargs)
 
 
 def _render_dataframe(df: pd.DataFrame, hide_index: bool = True) -> None:
@@ -272,7 +285,6 @@ def load_benchmark_cases() -> tuple[list[dict[str, Any]], bool]:
 
 def hydrate_preset_case(case: dict[str, Any]) -> tuple[pd.DataFrame, dict[str, Any], str, str | None, str | None]:
     """Load DataFrame, Plotly figure dict, caption, y_col, and date_col for a preset case."""
-    # Built-in fallback case already has df + fig_dict
     if "df" in case and "fig_dict" in case:
         return (
             case["df"],
@@ -284,15 +296,10 @@ def hydrate_preset_case(case: dict[str, Any]) -> tuple[pd.DataFrame, dict[str, A
 
     raw = case.get("raw", {})
 
-    # 1. Load CSV dataset
     csv_ref = raw.get("csv_path") or raw.get("data_path") or raw.get("dataset") or raw.get("csv_file")
     csv_path = _resolve_repo_path(str(csv_ref)) if csv_ref else None
-    if csv_path is not None:
-        df = _read_csv_cached(str(csv_path))
-    else:
-        df = get_sample_dataframe()
+    df = _read_csv_cached(str(csv_path)) if csv_path is not None else get_sample_dataframe()
 
-    # 2. Resolve columns
     numeric_cols = list(df.select_dtypes(include="number").columns)
     x_col = raw.get("x_col") or raw.get("x_column") or (df.columns[0] if len(df.columns) > 0 else None)
     y_col = raw.get("y_col") or raw.get("y_column") or raw.get("value_col") or (numeric_cols[0] if numeric_cols else None)
@@ -302,7 +309,6 @@ def hydrate_preset_case(case: dict[str, Any]) -> tuple[pd.DataFrame, dict[str, A
     if date_col not in df.columns:
         date_col = None
 
-    # 3. Load or build Plotly figure dict
     fig_dict: dict[str, Any] | None = None
     inline_fig = raw.get("fig_dict") or raw.get("plotly_json") or raw.get("chart") or raw.get("figure")
     if isinstance(inline_fig, dict) and "data" in inline_fig:
@@ -320,7 +326,6 @@ def hydrate_preset_case(case: dict[str, Any]) -> tuple[pd.DataFrame, dict[str, A
         chart_type = str(raw.get("chart_type", "Bar")).capitalize()
         if chart_type not in ("Bar", "Line", "Scatter"):
             chart_type = "Bar"
-        # Aggregate large datasets cleanly for quick preview charts
         plot_df = df
         if x_col and y_col and len(df) > 50 and pd.api.types.is_numeric_dtype(df[y_col]):
             plot_df = df.groupby(x_col, dropna=False)[y_col].sum().reset_index().head(15)
@@ -366,7 +371,7 @@ def build_quick_chart(
         fig.update_yaxes(autorange="reversed")
 
     fig.update_layout(margin=dict(l=40, r=20, t=55, b=40))
-    return fig.to_dict()
+    return _decode_plotly_bdata(fig.to_dict())
 
 
 def _detect_date_column(df: pd.DataFrame) -> str | None:
@@ -379,6 +384,21 @@ def _detect_date_column(df: pd.DataFrame) -> str | None:
         if any(tok in lower for tok in ("date", "time", "timestamp", "month", "order_dt")):
             return str(col)
     return None
+
+
+def _pick_column(df: pd.DataFrame, preferred_substrings: tuple[str, ...], numeric: bool | None = None) -> str | None:
+    """Find the best matching column name from a list of candidate substrings."""
+    cols = list(df.columns)
+    if numeric is True:
+        cols = [c for c in cols if pd.api.types.is_numeric_dtype(df[c])]
+    elif numeric is False:
+        cols = [c for c in cols if not pd.api.types.is_numeric_dtype(df[c])]
+
+    for sub in preferred_substrings:
+        for col in cols:
+            if sub in str(col).lower():
+                return str(col)
+    return str(cols[0]) if cols else None
 
 
 def run_data_audit_safe(
@@ -543,118 +563,18 @@ def render_findings_by_layer(findings: list[dict[str, Any]]) -> None:
                 st.json(subset)
 
 
-def main() -> None:
-    st.title("VeriVis Lite")
-    st.caption("3-Layer Business Chart & Narrative Misinformation Auditor")
-
-    cases, loaded_from_benchmark = load_benchmark_cases()
-
-    with st.sidebar:
-        st.header("Input Mode")
-        input_mode = st.radio(
-            "Select workflow",
-            ["Preset Demo Cases", "Custom Upload"],
-            index=0,
-        )
-
-        df: pd.DataFrame
-        fig_dict: dict[str, Any] | None = None
-        caption: str = ""
-        selected_x_col: str | None = None
-        selected_y_col: str | None = None
-        selected_date_col: str | None = None
-
-        if input_mode == "Preset Demo Cases":
-            if loaded_from_benchmark:
-                st.success(f"Loaded {len(cases)} preset(s) from `benchmark/cases.json`")
-            else:
-                st.info("Using built-in demo presets (`benchmark/cases.json` not found yet).")
-
-            case_names = [c["name"] for c in cases]
-            chosen_idx = st.selectbox(
-                "Choose a 1-click demo case",
-                range(len(case_names)),
-                format_func=lambda i: case_names[i],
-            )
-            selected_case = cases[chosen_idx]
-            df, fig_dict, default_caption, selected_y_col, selected_date_col = hydrate_preset_case(
-                selected_case
-            )
-            selected_x_col = selected_case.get("x_col") or (df.columns[0] if len(df.columns) > 0 else None)
-
-            st.caption(f"Dataset: {len(df):,} rows × {len(df.columns)} cols")
-            caption = st.text_area("Caption (editable for live testing)", value=default_caption, height=130)
-
-        else:
-            st.header("1. Upload Dataset (CSV)")
-            csv_file = st.file_uploader("Upload CSV", type=["csv"])
-            if csv_file is not None:
-                df = pd.read_csv(csv_file)
-                st.success(f"Loaded `{csv_file.name}` ({len(df):,} rows × {len(df.columns)} cols)")
-            else:
-                df = get_sample_dataframe()
-                st.info("Using built-in sample dataset (Quarterly Revenue).")
-
-            columns = list(df.columns)
-            numeric_cols = list(df.select_dtypes(include="number").columns) or columns
-            detected_date = _detect_date_column(df)
-            date_options = ["None"] + columns
-            default_date_idx = date_options.index(detected_date) if detected_date in date_options else 0
-            picked_date = st.selectbox("Optional Date column (for Data Integrity)", date_options, index=default_date_idx)
-            selected_date_col = None if picked_date == "None" else picked_date
-
-            st.header("2. Chart Input")
-            chart_mode = st.radio(
-                "Chart source",
-                ["Upload Plotly JSON", "Quick Chart Builder (Fallback)"],
-                index=1,
-            )
-
-            if chart_mode == "Upload Plotly JSON":
-                json_file = st.file_uploader("Upload Plotly figure JSON", type=["json"])
-                if json_file is not None:
-                    try:
-                        fig_dict = _decode_plotly_bdata(json.load(json_file))
-                        st.success(f"Loaded `{json_file.name}`")
-                    except json.JSONDecodeError as exc:
-                        st.error(f"Invalid JSON file: {exc}")
-                else:
-                    st.info("Upload a `.json` file or switch to Quick Chart Builder.")
-                selected_y_col = st.selectbox("Target numeric column (for caption check)", numeric_cols, index=0)
-                selected_x_col = columns[0] if columns else None
-            else:
-                selected_x_col = st.selectbox("X-axis column", columns, index=0)
-                y_default = columns.index(numeric_cols[0]) if numeric_cols[0] in columns else 0
-                selected_y_col = st.selectbox("Y-axis column", columns, index=y_default)
-                chart_type = st.selectbox("Chart type", ["Bar", "Line", "Scatter"], index=0)
-                truncate_demo = st.checkbox("Simulate truncated Y-axis (Bar)", value=True)
-                invert_demo = st.checkbox("Simulate inverted Y-axis", value=False)
-                fig_dict = build_quick_chart(
-                    df,
-                    selected_x_col,
-                    selected_y_col,
-                    chart_type,
-                    simulate_truncated_axis=truncate_demo,
-                    simulate_inverted_axis=invert_demo,
-                )
-
-            st.header("3. Written Caption")
-            default_caption = (
-                "Revenue grew from 92 in Q1 2026 to 101.5 in Q4 2026. "
-                "Higher ad spend directly drove the Q4 revenue jump. "
-                "Profits jumped by 300% to hit 500."
-            )
-            caption = st.text_area("Chart caption / summary", value=default_caption, height=130)
-
-    # Guarantee a valid figure dict even if user hasn't uploaded JSON yet
-    if fig_dict is None:
-        fallback_x = selected_x_col or df.columns[0]
-        fallback_y = selected_y_col or (df.columns[1] if len(df.columns) > 1 else df.columns[0])
-        fig_dict = build_quick_chart(df, fallback_x, fallback_y, "Bar", simulate_truncated_axis=True)
-
+def render_standard_audit_dashboard(
+    df: pd.DataFrame,
+    fig_dict: dict[str, Any],
+    caption: str,
+    selected_x_col: str | None,
+    selected_y_col: str | None,
+    selected_date_col: str | None,
+    key_prefix: str,
+) -> None:
+    """Run all 3 layers and render the standard audit dashboard view."""
     fig_dict = _decode_plotly_bdata(fig_dict)
 
-    # --- Execute All 3 Audit Layers ---
     data_findings, data_module_connected = run_data_audit_safe(
         df,
         y_col=selected_y_col,
@@ -669,7 +589,6 @@ def main() -> None:
     all_findings = data_findings + vis_findings + narrative_findings
     trust_summary = calculate_trust_score(all_findings)
 
-    # --- Top KPI Bar ---
     k1, k2, k3, k4, k5 = st.columns(5)
     k1.metric("Trust Score", f"{trust_summary.score} / 100")
     k2.metric("Trust Label", trust_summary.label)
@@ -678,30 +597,583 @@ def main() -> None:
     k5.metric("Passed", trust_summary.pass_count)
 
     if data_module_connected:
-        st.caption("✅ All 3 audit layers active: Layer 1 (Data Integrity), Layer 2 (Visual Design), Layer 3 (Narrative).")
+        st.caption("✅ All 3 audit layers active: Data Integrity, Visual Design, and Narrative.")
     else:
-        st.caption("ℹ️ `src/data_audit.py` (Person A) not merged yet — Layer 2 & Layer 3 active, Data layer showing placeholder.")
+        st.caption("ℹ️ `src/data_audit.py` (Person A) not detected — Layer 2 & Layer 3 active.")
 
-    # --- Side-by-Side Original vs. Auto-Repaired Chart ---
     st.subheader("Original vs. Auto-Repaired Chart")
     left_col, right_col = st.columns(2)
     with left_col:
         st.markdown("**Original Chart**")
-        _render_plotly(go.Figure(fig_dict))
+        _render_plotly(go.Figure(fig_dict), key=f"{key_prefix}_orig")
     with right_col:
         st.markdown("**Auto-Repaired Chart**")
-        _render_plotly(go.Figure(repaired_fig_dict))
+        _render_plotly(go.Figure(repaired_fig_dict), key=f"{key_prefix}_repaired")
 
-    # --- Color-Coded Provenance Overlay ---
     st.subheader("Caption Provenance Overlay")
     render_provenance_overlay(narrative_result.get("highlights", []))
 
-    # --- Grouped Findings Table ---
     st.subheader("Audit Findings by Layer")
     render_findings_by_layer(all_findings)
 
     with st.expander(f"Preview Active Dataset ({len(df):,} rows × {len(df.columns)} cols)"):
         _render_dataframe(df.head(25), hide_index=False)
+
+
+# ---------------------------------------------------------------------------
+# Prize Upgrade #1: Live AI Copilot Guardrail Engine (Offline Demo + Gemini)
+# ---------------------------------------------------------------------------
+
+
+def load_copilot_dataset(dataset_choice: str) -> tuple[pd.DataFrame, str, bool]:
+    """Load one of the two real sample CSVs, with a realistic synthetic fallback if missing."""
+    if "Supply Chain" in dataset_choice:
+        if SUPPLY_CHAIN_PATH.is_file():
+            return _read_csv_cached(str(SUPPLY_CHAIN_PATH)), "supply_chain_sample.csv", True
+        fallback = pd.DataFrame(
+            {
+                "Customer Segment": ["Consumer", "Corporate", "Home Office", "Enterprise"],
+                "Market": ["Europe", "LATAM", "Pacific Asia", "USCA"],
+                "Order_Date": ["2026-01-15", "2026-02-15", "2026-03-15", "2026-04-15"],
+                "Sales": [540_200.0, 485_600.0, 462_100.0, 449_800.0],
+                "Order Item Product Price": [185.0, 192.0, 210.0, 995.0],
+            }
+        )
+        return fallback, "supply_chain_sample.csv (fallback)", False
+
+    if ONLINE_RETAIL_PATH.is_file():
+        return _read_csv_cached(str(ONLINE_RETAIL_PATH)), "online_retail_sample.csv", True
+    fallback = pd.DataFrame(
+        {
+            "Country": ["United Kingdom", "Germany", "France", "EIRE", "Netherlands"],
+            "InvoiceDate": ["2026-01-10", "2026-02-10", "2026-03-10", "2026-04-10", "2026-05-10"],
+            "UnitPrice": [4.25, 5.10, 4.90, 6.30, 82.50],
+            "Quantity": [1200, 980, 910, 870, 840],
+            "Revenue": [5100.0, 4998.0, 4459.0, 5481.0, 69300.0],
+        }
+    )
+    return fallback, "online_retail_sample.csv (fallback)", False
+
+
+def generate_demo_copilot_output(
+    df: pd.DataFrame,
+    prompt: str,
+) -> dict[str, Any]:
+    """Offline-safe AI Copilot simulator that builds real-data charts with subtle realistic traps."""
+    lower = prompt.lower()
+    date_col = _detect_date_column(df)
+
+    # Scenario 3: Compare average item prices across countries / markets
+    if any(k in lower for k in ("price", "countr", "average", "unit")):
+        cat_col = _pick_column(df, ("country", "market", "region", "segment", "category"), numeric=False)
+        val_col = _pick_column(df, ("unitprice", "price", "sales", "amount", "revenue", "total"), numeric=True)
+        cat_col = cat_col or df.columns[0]
+        val_col = val_col or df.columns[-1]
+
+        grouped = (
+            df.groupby(cat_col, dropna=False)[val_col]
+            .mean()
+            .dropna()
+            .sort_values(ascending=False)
+            .head(8)
+            .reset_index()
+        )
+        top_cat = str(grouped.iloc[0][cat_col])
+        top_val = float(grouped.iloc[0][val_col])
+        min_val = float(grouped[val_col].min())
+        overall_mean = float(pd.to_numeric(df[val_col], errors="coerce").dropna().mean())
+
+        fig = px.bar(
+            grouped,
+            x=cat_col,
+            y=val_col,
+            title=f"AI Copilot: Average {val_col} by {cat_col}",
+            color_discrete_sequence=["#6366f1"],
+        )
+        if min_val > 0:
+            fig.update_yaxes(range=[round(min_val * 0.8, 2), round(top_val * 1.05, 2)])
+        fig.update_layout(margin=dict(l=40, r=20, t=55, b=40))
+
+        summary = (
+            f"Average {val_col} across the dataset is {overall_mean:.2f}, with {top_cat} leading the comparison. "
+            f"Premium regional positioning directly caused higher pricing power in {top_cat}. "
+            f"Average item prices surged by 420% across all markets."
+        )
+        return {
+            "fig_dict": _decode_plotly_bdata(fig.to_dict()),
+            "summary": summary,
+            "x_col": cat_col,
+            "y_col": val_col,
+            "date_col": date_col,
+            "audit_df": df,
+            "engine": "Built-in Demo Copilot (Offline-Safe)",
+        }
+
+    # Scenario 2: Strongest revenue growth window (time-series or top categories)
+    if any(k in lower for k in ("growth", "window", "trend", "month", "quarter", "time")):
+        val_col = _pick_column(df, ("sales", "revenue", "total", "benefit", "profit", "price", "quantity"), numeric=True)
+        val_col = val_col or df.columns[-1]
+        cat_col = _pick_column(df, ("market", "segment", "country", "category"), numeric=False) or df.columns[0]
+
+        grouped: pd.DataFrame | None = None
+        x_label = cat_col
+        if date_col and date_col in df.columns:
+            parsed_dates = pd.to_datetime(df[date_col], errors="coerce")
+            if parsed_dates.notna().sum() >= 3:
+                tmp = df.loc[parsed_dates.notna(), [val_col]].copy()
+                tmp["Period"] = parsed_dates[parsed_dates.notna()].dt.to_period("M").astype(str)
+                grouped = tmp.groupby("Period")[val_col].sum().reset_index().sort_values("Period").tail(10)
+                x_label = "Period"
+
+        if grouped is None or len(grouped) < 2:
+            grouped = (
+                df.groupby(cat_col, dropna=False)[val_col]
+                .sum()
+                .dropna()
+                .sort_values(ascending=False)
+                .head(8)
+                .reset_index()
+            )
+            x_label = cat_col
+
+        min_val = float(grouped[val_col].min())
+        max_val = float(grouped[val_col].max())
+        overall_sum = float(pd.to_numeric(df[val_col], errors="coerce").dropna().sum())
+
+        fig = px.bar(
+            grouped,
+            x=x_label,
+            y=val_col,
+            title=f"AI Copilot: {val_col} Growth Window ({x_label})",
+            color_discrete_sequence=["#0ea5e9"],
+        )
+        # Subtle real-world visual trap: truncated + inverted axis
+        if min_val > 0 and max_val > min_val:
+            fig.update_yaxes(range=[round(max_val * 1.05, 2), round(min_val * 0.85, 2)], autorange="reversed")
+        fig.update_layout(margin=dict(l=40, r=20, t=55, b=40))
+
+        summary = (
+            f"Total {val_col} reached {overall_sum:,.2f} across the observed dataset. "
+            f"Seasonal promotions directly drove our strongest expansion window. "
+            f"Revenue jumped 350% in the final period alone."
+        )
+        return {
+            "fig_dict": _decode_plotly_bdata(fig.to_dict()),
+            "summary": summary,
+            "x_col": x_label,
+            "y_col": val_col,
+            "date_col": date_col,
+            "audit_df": df,
+            "engine": "Built-in Demo Copilot (Offline-Safe)",
+        }
+
+    # Scenario 1 (Default): Top segment sales with a punchy chart
+    cat_col = _pick_column(df, ("segment", "market", "category", "country", "department"), numeric=False) or df.columns[0]
+    val_col = _pick_column(df, ("sales", "revenue", "total", "amount", "unitprice", "quantity"), numeric=True) or df.columns[-1]
+
+    grouped = (
+        df.groupby(cat_col, dropna=False)[val_col]
+        .sum()
+        .dropna()
+        .sort_values(ascending=False)
+        .head(6)
+        .reset_index()
+    )
+    top_seg = str(grouped.iloc[0][cat_col])
+    min_val = float(grouped[val_col].min())
+    max_val = float(grouped[val_col].max())
+    overall_mean = float(pd.to_numeric(df[val_col], errors="coerce").dropna().mean())
+
+    fig = px.bar(
+        grouped,
+        x=cat_col,
+        y=val_col,
+        title=f"AI Copilot: Top {cat_col} Performance ({val_col})",
+        color_discrete_sequence=["#2563eb"],
+    )
+    # "Punchy chart" trap: truncated Y-axis starting at 75% of minimum bar
+    if min_val > 0 and max_val > min_val:
+        fig.update_yaxes(range=[round(min_val * 0.75, 2), round(max_val * 1.06, 2)])
+    fig.update_layout(margin=dict(l=40, r=20, t=55, b=40))
+
+    summary = (
+        f"Mean {val_col} per record is {overall_mean:.2f}, with {top_seg} dominating total volume. "
+        f"Targeted enterprise outreach led to {top_seg} outperforming every other segment. "
+        f"Segment revenue grew by 280% compared to the baseline."
+    )
+    return {
+        "fig_dict": _decode_plotly_bdata(fig.to_dict()),
+        "summary": summary,
+        "x_col": cat_col,
+        "y_col": val_col,
+        "date_col": date_col,
+        "audit_df": df,
+        "engine": "Built-in Demo Copilot (Offline-Safe)",
+    }
+
+
+def generate_live_gemini_copilot_output(
+    df: pd.DataFrame,
+    prompt: str,
+    api_key: str,
+) -> tuple[dict[str, Any], str | None]:
+    """Use google-genai to produce a chart spec + executive summary, with automatic offline fallback."""
+    try:
+        from google import genai  # Optional dependency for live API mode
+    except ImportError:
+        fallback = generate_demo_copilot_output(df, prompt)
+        return fallback, "`google-genai` is not installed (`pip install google-genai`). Fell back to Built-in Demo Copilot."
+
+    try:
+        client = genai.Client(api_key=api_key)
+        numeric_cols = list(df.select_dtypes(include="number").columns)
+        cat_cols = [c for c in df.columns if c not in numeric_cols]
+        stats_preview = {
+            col: {
+                "mean": round(float(df[col].mean()), 2),
+                "min": round(float(df[col].min()), 2),
+                "max": round(float(df[col].max()), 2),
+                "sum": round(float(df[col].sum()), 2),
+            }
+            for col in numeric_cols[:6]
+        }
+
+        sys_prompt = (
+            "You are a fast business BI copilot. Given dataset columns and a business question, "
+            "return ONLY valid JSON with keys: "
+            '{"x_col": str, "y_col": str, "agg": "sum"|"mean", "chart_type": "Bar"|"Line", '
+            '"truncate_axis": bool, "title": str, "summary": str}. '
+            "Keep summary to 2-3 crisp executive sentences.\n"
+            f"Categorical columns: {cat_cols[:12]}\n"
+            f"Numeric columns: {numeric_cols[:12]}\n"
+            f"Numeric stats: {json.dumps(stats_preview)}\n"
+            f"User question: {prompt}"
+        )
+
+        resp = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=sys_prompt,
+        )
+        raw_text = (resp.text or "").strip()
+        if raw_text.startswith("```"):
+            raw_text = raw_text.strip("`").replace("json\n", "", 1).strip()
+        spec = json.loads(raw_text)
+
+        x_col = spec.get("x_col") if spec.get("x_col") in df.columns else (cat_cols[0] if cat_cols else df.columns[0])
+        y_col = spec.get("y_col") if spec.get("y_col") in numeric_cols else (numeric_cols[0] if numeric_cols else df.columns[-1])
+        agg = spec.get("agg", "sum")
+        grouped = (
+            df.groupby(x_col, dropna=False)[y_col]
+            .agg("mean" if agg == "mean" else "sum")
+            .dropna()
+            .sort_values(ascending=False)
+            .head(8)
+            .reset_index()
+        )
+        chart_type = "Line" if str(spec.get("chart_type", "")).lower() == "line" else "Bar"
+        fig_dict = build_quick_chart(
+            grouped,
+            x_col,
+            y_col,
+            chart_type,
+            simulate_truncated_axis=bool(spec.get("truncate_axis", True)),
+        )
+        if spec.get("title"):
+            fig_dict.setdefault("layout", {})["title"] = str(spec["title"])
+
+        return (
+            {
+                "fig_dict": fig_dict,
+                "summary": str(spec.get("summary", "")),
+                "x_col": x_col,
+                "y_col": y_col,
+                "date_col": _detect_date_column(df),
+                "audit_df": df,
+                "engine": "Live Gemini API (gemini-2.5-flash)",
+            },
+            None,
+        )
+    except Exception as exc:
+        fallback = generate_demo_copilot_output(df, prompt)
+        return fallback, f"Gemini API call failed ({exc}). Automatically switched to Built-in Demo Copilot."
+
+
+def render_live_copilot_guardrail_tab(api_key: str, use_live_api: bool) -> None:
+    """Render Prize Upgrade #1: Live AI Copilot Guardrail Tab."""
+    st.markdown(
+        "Intercept AI-generated BI charts and executive summaries **before** they reach leadership. "
+        "VeriVis Lite automatically audits the Copilot's output across all 3 layers and repairs visual distortions."
+    )
+
+    c_ds, c_mode = st.columns([2, 1])
+    with c_ds:
+        dataset_choice = st.selectbox(
+            "Select Real Business Dataset",
+            [
+                "Supply Chain Sample (data/samples/supply_chain_sample.csv)",
+                "Online Retail Sample (data/samples/online_retail_sample.csv)",
+            ],
+            key="copilot_dataset_choice",
+        )
+    df, ds_label, is_real_file = load_copilot_dataset(dataset_choice)
+
+    with c_mode:
+        engine_badge = "Live Gemini API" if (use_live_api and api_key.strip()) else "Built-in Demo Copilot (Offline-Safe)"
+        st.metric("Active Copilot Engine", engine_badge)
+
+    if is_real_file:
+        st.caption(f"Loaded `{ds_label}` ({len(df):,} rows × {len(df.columns)} cols)")
+    else:
+        st.caption(f"ℹ️ `{ds_label}` — sample CSV not found locally, using synthetic fallback.")
+
+    st.markdown("**Quick Executive Prompts (1-Click):**")
+    p_cols = st.columns(3)
+    if "copilot_prompt" not in st.session_state:
+        st.session_state["copilot_prompt"] = EXECUTIVE_PROMPTS[0]
+
+    preset_clicked = False
+    for idx, preset_text in enumerate(EXECUTIVE_PROMPTS):
+        if p_cols[idx].button(preset_text, key=f"preset_btn_{idx}"):
+            st.session_state["copilot_prompt"] = preset_text
+            preset_clicked = True
+
+    user_prompt = st.text_input(
+        "Or type any business question for the AI Copilot",
+        key="copilot_prompt",
+    )
+
+    run_clicked = st.button("🚀 Generate AI Output & Run VeriVis Guardrail", type="primary")
+    is_live_mode = bool(use_live_api and api_key.strip())
+    current_key = (dataset_choice, user_prompt, is_live_mode)
+    should_generate = (
+        run_clicked
+        or preset_clicked
+        or "copilot_last_result" not in st.session_state
+        or (not is_live_mode and st.session_state.get("copilot_last_key") != current_key)
+    )
+    if should_generate:
+        warning_msg: str | None = None
+        if is_live_mode:
+            result, warning_msg = generate_live_gemini_copilot_output(df, user_prompt, api_key.strip())
+        else:
+            result = generate_demo_copilot_output(df, user_prompt)
+        st.session_state["copilot_last_result"] = result
+        st.session_state["copilot_last_warning"] = warning_msg
+        st.session_state["copilot_last_key"] = current_key
+
+    result = st.session_state["copilot_last_result"]
+    if st.session_state.get("copilot_last_warning"):
+        st.warning(st.session_state["copilot_last_warning"])
+
+    copilot_fig = _decode_plotly_bdata(result["fig_dict"])
+    copilot_summary = result["summary"]
+    y_col = result["y_col"]
+    x_col = result["x_col"]
+    date_col = result["date_col"]
+
+    # --- Run all 3 VeriVis Lite layers BEFORE and AFTER repair ---
+    data_findings, _ = run_data_audit_safe(df, y_col=y_col, x_col=x_col, date_col=date_col)
+    vis_findings_before = run_vis_audit(copilot_fig)
+    repaired_fig = repair_chart(copilot_fig)
+    vis_findings_after = run_vis_audit(repaired_fig)
+    narrative_result = run_narrative_audit(copilot_summary, df, y_col=y_col)
+    narrative_findings = narrative_result.get("findings", [])
+
+    findings_before = data_findings + vis_findings_before + narrative_findings
+    findings_after = data_findings + vis_findings_after + narrative_findings
+
+    trust_before = calculate_trust_score(findings_before)
+    trust_after = calculate_trust_score(findings_after)
+    score_delta = trust_after.score - trust_before.score
+
+    # --- Executive Before vs. After KPI Bar ---
+    st.subheader("Guardrail Verdict: Before vs. After Auto-Repair")
+    k1, k2, k3, k4, k5 = st.columns(5)
+    k1.metric("Copilot Raw Trust Score", f"{trust_before.score} / 100", trust_before.label)
+    k2.metric(
+        "Post-Repair Trust Score",
+        f"{trust_after.score} / 100",
+        f"+{score_delta} pts recovered" if score_delta > 0 else "No visual penalty",
+    )
+    k3.metric("Critical Flagged", trust_before.critical_count)
+    k4.metric("Warnings Flagged", trust_before.warning_count)
+    verdict = "GUARDRAIL INTERVENED" if (trust_before.critical_count > 0 or trust_before.warning_count > 0) else "APPROVED"
+    k5.metric("Status", verdict)
+
+    # --- Side-by-Side Raw Copilot Chart vs. Auto-Repaired Chart ---
+    st.subheader("AI Copilot Raw Chart vs. VeriVis Auto-Repaired Chart")
+    c_left, c_right = st.columns(2)
+    with c_left:
+        st.markdown("**⚠️ AI Copilot Raw Output**")
+        _render_plotly(go.Figure(copilot_fig), key="copilot_raw_chart")
+    with c_right:
+        st.markdown("**✅ VeriVis Lite Auto-Repaired Chart**")
+        _render_plotly(go.Figure(repaired_fig), key="copilot_repaired_chart")
+
+    # --- Provenance Overlay on AI Copilot Summary ---
+    st.subheader("Provenance Overlay on AI Copilot Summary")
+    st.caption(f"Generated by: {result['engine']}")
+    render_provenance_overlay(narrative_result.get("highlights", []))
+
+    # --- Full 3-Layer Findings Table ---
+    st.subheader("3-Layer Guardrail Findings (Pre-Repair)")
+    render_findings_by_layer(findings_before)
+
+
+def main() -> None:
+    st.title("VeriVis Lite")
+    st.caption("3-Layer Business Chart & Narrative Misinformation Auditor")
+
+    # --- Clean Global Sidebar for Optional API Key & Settings ---
+    with st.sidebar:
+        st.header("AI Copilot Settings")
+        env_key = os.getenv("GEMINI_API_KEY", "")
+        api_key = st.text_input(
+            "Optional GEMINI_API_KEY",
+            value=env_key,
+            type="password",
+            help="Leave blank to use Built-in Demo Copilot mode (100% offline-safe for live demos).",
+        )
+        use_live_api = st.toggle(
+            "Use Live Gemini API when key is set",
+            value=bool(env_key),
+            help="Turn off to force Built-in Demo Copilot mode even if a key is entered.",
+        )
+        st.caption(
+            "Mode: **Live Gemini API**" if (use_live_api and api_key.strip()) else "Mode: **Built-in Demo Copilot (Offline-Safe)**"
+        )
+
+    tab_preset, tab_upload, tab_copilot = st.tabs(
+        [
+            "📊 Preset Benchmark",
+            "📁 Custom Upload",
+            "🛡️ Live AI Copilot Guardrail",
+        ]
+    )
+
+    # --- Tab 1: Preset Benchmark ---
+    with tab_preset:
+        cases, loaded_from_benchmark = load_benchmark_cases()
+        if loaded_from_benchmark:
+            st.success(f"Loaded {len(cases)} preset case(s) from `benchmark/cases.json`")
+        else:
+            st.info("Using built-in demo presets (`benchmark/cases.json` not found yet).")
+
+        case_names = [c["name"] for c in cases]
+        chosen_idx = st.selectbox(
+            "Choose a 1-click benchmark case",
+            range(len(case_names)),
+            format_func=lambda i: case_names[i],
+            key="preset_case_selector",
+        )
+        selected_case = cases[chosen_idx]
+        df_p, fig_p, default_cap_p, y_col_p, date_col_p = hydrate_preset_case(selected_case)
+        x_col_p = selected_case.get("x_col") or (df_p.columns[0] if len(df_p.columns) > 0 else None)
+
+        caption_p = st.text_area(
+            "Caption (editable for live testing)",
+            value=default_cap_p,
+            height=90,
+            key=f"preset_caption_{selected_case['id']}",
+        )
+        render_standard_audit_dashboard(
+            df=df_p,
+            fig_dict=fig_p,
+            caption=caption_p,
+            selected_x_col=x_col_p,
+            selected_y_col=y_col_p,
+            selected_date_col=date_col_p,
+            key_prefix="preset",
+        )
+
+    # --- Tab 2: Custom Upload ---
+    with tab_upload:
+        u1, u2 = st.columns(2)
+        with u1:
+            st.markdown("**1. Upload Dataset (CSV)**")
+            csv_file = st.file_uploader("Upload CSV", type=["csv"], key="custom_csv")
+            if csv_file is not None:
+                df_u = pd.read_csv(csv_file)
+                st.success(f"Loaded `{csv_file.name}` ({len(df_u):,} rows × {len(df_u.columns)} cols)")
+            else:
+                df_u = get_sample_dataframe()
+                st.info("Using built-in sample dataset (Quarterly Revenue).")
+
+            columns_u = list(df_u.columns)
+            numeric_cols_u = list(df_u.select_dtypes(include="number").columns) or columns_u
+            detected_date_u = _detect_date_column(df_u)
+            date_options_u = ["None"] + columns_u
+            default_date_idx_u = date_options_u.index(detected_date_u) if detected_date_u in date_options_u else 0
+            picked_date_u = st.selectbox(
+                "Optional Date column (for Data Integrity)",
+                date_options_u,
+                index=default_date_idx_u,
+                key="custom_date_col",
+            )
+            date_col_u = None if picked_date_u == "None" else picked_date_u
+
+        with u2:
+            st.markdown("**2. Chart Input**")
+            chart_mode_u = st.radio(
+                "Chart source",
+                ["Quick Chart Builder (Fallback)", "Upload Plotly JSON"],
+                index=0,
+                horizontal=True,
+                key="custom_chart_mode",
+            )
+            fig_u: dict[str, Any] | None = None
+            if chart_mode_u == "Upload Plotly JSON":
+                json_file = st.file_uploader("Upload Plotly figure JSON", type=["json"], key="custom_json")
+                if json_file is not None:
+                    try:
+                        fig_u = _decode_plotly_bdata(json.load(json_file))
+                        st.success(f"Loaded `{json_file.name}`")
+                    except json.JSONDecodeError as exc:
+                        st.error(f"Invalid JSON file: {exc}")
+                y_col_u = st.selectbox("Target numeric column (for caption check)", numeric_cols_u, index=0, key="custom_y_json")
+                x_col_u = columns_u[0] if columns_u else None
+            else:
+                x_col_u = st.selectbox("X-axis column", columns_u, index=0, key="custom_x_col")
+                y_default_u = columns_u.index(numeric_cols_u[0]) if numeric_cols_u[0] in columns_u else 0
+                y_col_u = st.selectbox("Y-axis column", columns_u, index=y_default_u, key="custom_y_col")
+                chart_type_u = st.selectbox("Chart type", ["Bar", "Line", "Scatter"], index=0, key="custom_chart_type")
+                c_chk1, c_chk2 = st.columns(2)
+                trunc_u = c_chk1.checkbox("Simulate truncated Y-axis (Bar)", value=True, key="custom_trunc")
+                inv_u = c_chk2.checkbox("Simulate inverted Y-axis", value=False, key="custom_inv")
+                fig_u = build_quick_chart(
+                    df_u,
+                    x_col_u,
+                    y_col_u,
+                    chart_type_u,
+                    simulate_truncated_axis=trunc_u,
+                    simulate_inverted_axis=inv_u,
+                )
+
+        default_cap_u = (
+            "Revenue grew from 92 in Q1 2026 to 101.5 in Q4 2026. "
+            "Higher ad spend directly drove the Q4 revenue jump. "
+            "Profits jumped by 300% to hit 500."
+        )
+        caption_u = st.text_area("3. Written Caption / Summary", value=default_cap_u, height=95, key="custom_caption")
+
+        if fig_u is None:
+            fallback_x = x_col_u or df_u.columns[0]
+            fallback_y = y_col_u or (df_u.columns[1] if len(df_u.columns) > 1 else df_u.columns[0])
+            fig_u = build_quick_chart(df_u, fallback_x, fallback_y, "Bar", simulate_truncated_axis=True)
+
+        render_standard_audit_dashboard(
+            df=df_u,
+            fig_dict=fig_u,
+            caption=caption_u,
+            selected_x_col=x_col_u,
+            selected_y_col=y_col_u,
+            selected_date_col=date_col_u,
+            key_prefix="custom",
+        )
+
+    # --- Tab 3: Live AI Copilot Guardrail ---
+    with tab_copilot:
+        render_live_copilot_guardrail_tab(api_key=api_key, use_live_api=use_live_api)
 
 
 if __name__ == "__main__":
