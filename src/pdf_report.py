@@ -6,7 +6,9 @@ sanitization so Unicode characters never raise UnicodeEncodeError.
 
 from __future__ import annotations
 
+import os
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from fpdf import FPDF
@@ -112,15 +114,27 @@ def generate_audit_pdf(
     pdf.set_fill_color(56, 189, 248)  # Sky Accent #38BDF8
     pdf.rect(12, 32, 186, 1.2, style="F")
 
-    pdf.set_xy(16, 13)
-    pdf.set_font("Helvetica", "B", 13)
+    # Safely embed assets/logo.png if present (works from repo root or module path)
+    repo_logo = Path(__file__).resolve().parent.parent / "assets" / "logo.png"
+    logo_file = str(repo_logo) if os.path.exists(repo_logo) else ("assets/logo.png" if os.path.exists("assets/logo.png") else None)
+    text_x = 16.0
+    if logo_file:
+        try:
+            pdf.image(logo_file, x=15, y=13.5, w=15, h=15)
+            text_x = 34.0
+        except Exception:
+            text_x = 16.0
+
+    pdf.set_xy(text_x, 13)
+    pdf.set_font("Helvetica", "B", 12.5 if logo_file else 13)
     pdf.set_text_color(248, 250, 252)
     pdf.cell(0, 6, "VERIVIS LITE - DATA & VISUALIZATION AUDIT CERTIFICATE", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
-    pdf.set_x(16)
+    pdf.set_x(text_x)
     pdf.set_font("Helvetica", "", 8.5)
     pdf.set_text_color(148, 163, 184)
-    pdf.cell(125, 5, f"Case: {safe_title}", align="L")
+    avail_case_w = 194.0 - text_x - 53.0
+    pdf.cell(avail_case_w, 5, f"Case: {safe_title}", align="L")
     pdf.cell(53, 5, f"Audited: {timestamp}", align="R", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
     pdf.set_y(37)

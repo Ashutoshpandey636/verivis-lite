@@ -36,7 +36,11 @@ except Exception:
     generate_audit_pdf = None
 
 REPO_ROOT = Path(__file__).resolve().parent
+LOGO_PATH = REPO_ROOT / "assets" / "logo.png"
 BENCHMARK_CASES_PATH = REPO_ROOT / "benchmark" / "cases.json"
+COMPARISON_SUMMARY_PATH = REPO_ROOT / "benchmark" / "comparison_summary.json"
+OVERALL_METRICS_PLOT = REPO_ROOT / "benchmark" / "plots" / "overall_metrics.png"
+CATEGORY_ACCURACY_PLOT = REPO_ROOT / "benchmark" / "plots" / "category_accuracy.png"
 SUPPLY_CHAIN_PATH = REPO_ROOT / "data" / "samples" / "supply_chain_sample.csv"
 ONLINE_RETAIL_PATH = REPO_ROOT / "data" / "samples" / "online_retail_sample.csv"
 
@@ -47,8 +51,8 @@ EXECUTIVE_PROMPTS = [
 ]
 
 st.set_page_config(
-    page_title="VeriVis Lite — Data Trust Command Center",
-    page_icon="🛡️",
+    page_title="VeriVis Lite",
+    page_icon=str(LOGO_PATH) if LOGO_PATH.exists() else "🛡️",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -59,10 +63,15 @@ st.set_page_config(
 # ---------------------------------------------------------------------------
 
 
+def _render_html(markup: str) -> None:
+    """Render raw HTML safely in Streamlit without Markdown indented-code-block parsing."""
+    compact = "\n".join(line.strip() for line in markup.splitlines() if line.strip())
+    st.markdown(compact, unsafe_allow_html=True)
+
+
 def inject_command_center_css() -> None:
     """Inject custom Midnight Slate glassmorphism CSS and pill badge styles."""
-    st.markdown(
-        """
+    _render_html("""
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
@@ -95,6 +104,20 @@ def inject_command_center_css() -> None:
             align-items: center;
             justify-content: space-between;
             gap: 14px;
+        }
+        .vv-hero-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .vv-hero-logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            flex-shrink: 0;
         }
         .vv-hero-title {
             font-size: 1.75rem;
@@ -270,29 +293,43 @@ def inject_command_center_css() -> None:
             font-size: 0.92rem !important;
         }
         </style>
-        """,
-        unsafe_allow_html=True,
-    )
+        """)
+
+
+def _load_logo_data_uri() -> str | None:
+    """Read assets/logo.png as a base64 data URI for inline HTML rendering."""
+    if not LOGO_PATH.is_file():
+        return None
+    try:
+        encoded = base64.b64encode(LOGO_PATH.read_bytes()).decode("ascii")
+        return f"data:image/png;base64,{encoded}"
+    except Exception:
+        return None
 
 
 def render_hero_header() -> None:
-    """Render the executive Hero Brand Header with 3-layer badges."""
-    st.markdown(
-        """
-        <div class="vv-hero">
-            <div>
-                <h1 class="vv-hero-title">🛡️ VeriVis <span class="vv-hero-accent">Lite</span></h1>
-                <p class="vv-hero-sub">Provenance-Grounded Auditing for BI &amp; AI-Generated Analytics</p>
-            </div>
-            <div class="vv-pill-row">
-                <span class="vv-layer-pill">Layer 1: Data/SQL</span>
-                <span class="vv-layer-pill">Layer 2: Visual Spec</span>
-                <span class="vv-layer-pill">Layer 3: Narrative</span>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    """Render the executive Hero Brand Header with custom logo and 3-layer badges."""
+    logo_uri = _load_logo_data_uri()
+    if logo_uri:
+        logo_html = f'<img src="{logo_uri}" class="vv-hero-logo" alt="VeriVis Lite Logo" />'
+        title_html = 'VeriVis <span class="vv-hero-accent">Lite</span>'
+    else:
+        logo_html = ""
+        title_html = '🛡️ VeriVis <span class="vv-hero-accent">Lite</span>'
+
+    hero_html = (
+        '<div class="vv-hero">'
+        f'<div class="vv-hero-brand">{logo_html}'
+        f'<div><h1 class="vv-hero-title">{title_html}</h1>'
+        '<p class="vv-hero-sub">Provenance-Grounded Auditing for BI &amp; AI-Generated Analytics</p>'
+        '</div></div>'
+        '<div class="vv-pill-row">'
+        '<span class="vv-layer-pill">Layer 1: Data/SQL</span>'
+        '<span class="vv-layer-pill">Layer 2: Visual Spec</span>'
+        '<span class="vv-layer-pill">Layer 3: Narrative</span>'
+        '</div></div>'
     )
+    _render_html(hero_html)
 
 
 # ---------------------------------------------------------------------------
@@ -319,6 +356,21 @@ def _render_dataframe(df: pd.DataFrame, hide_index: bool = True) -> None:
         st.dataframe(df, width="stretch", hide_index=hide_index)
     else:
         st.dataframe(df, use_container_width=True, hide_index=hide_index)
+
+
+def _render_image(image_path: Path, caption: str | None = None) -> None:
+    """Render an image cleanly across Streamlit versions without deprecation warnings."""
+    params = inspect.signature(st.image).parameters
+    if "width" in params:
+        try:
+            st.image(str(image_path), caption=caption, width="stretch")
+            return
+        except TypeError:
+            pass
+    if "use_container_width" in params:
+        st.image(str(image_path), caption=caption, use_container_width=True)
+    else:
+        st.image(str(image_path), caption=caption)
 
 
 def _decode_plotly_bdata(obj: Any) -> Any:
@@ -778,8 +830,7 @@ def render_trust_overview(
         _render_plotly(build_trust_gauge(trust_before.score, trust_before.label), key=gauge_key)
 
     with kpi_col:
-        st.markdown(
-            f"""
+        _render_html(f"""
             <div class="vv-kpi-grid">
                 <div class="vv-kpi-card">
                     <div class="vv-kpi-label">Score Recovery (Before → After Repair)</div>
@@ -802,9 +853,7 @@ def render_trust_overview(
                     <div class="vv-kpi-sub">Verified across all active audit layers</div>
                 </div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
+            """)
         foot_l, foot_r = st.columns([1.6, 1.0])
         with foot_l:
             if subtitle_note:
@@ -830,12 +879,12 @@ def render_provenance_overlay(highlights: list[dict[str, str]], engine_label: st
         "contradicted": ("#EF4444", "vv-badge-crit", "Contradicted"),
     }
 
-    st.markdown('<div class="vv-section-title">Caption Provenance Overlay</div>', unsafe_allow_html=True)
+    _render_html('<div class="vv-section-title">Caption Provenance Overlay</div>')
     if engine_label:
         st.caption(f"Source: {engine_label}")
 
     if not highlights:
-        st.markdown('<div class="vv-card">Enter a chart caption to run sentence-level provenance verification.</div>', unsafe_allow_html=True)
+        _render_html('<div class="vv-card">Enter a chart caption to run sentence-level provenance verification.</div>')
         return
 
     items_html = []
@@ -856,12 +905,12 @@ def render_provenance_overlay(highlights: list[dict[str, str]], engine_label: st
             """
         )
 
-    st.markdown(f'<div class="vv-card">{"".join(items_html)}</div>', unsafe_allow_html=True)
+    _render_html(f'<div class="vv-card">{"".join(items_html)}</div>')
 
 
 def render_three_column_findings(findings: list[dict[str, Any]]) -> None:
     """Render findings grouped cleanly into 3 cards/columns: Data Integrity | Visual Design | Narrative Claims."""
-    st.markdown('<div class="vv-section-title">3-Layer Audit Findings</div>', unsafe_allow_html=True)
+    _render_html('<div class="vv-section-title">3-Layer Audit Findings</div>')
 
     severity_meta = {
         "critical": ("vv-badge-crit", "Critical"),
@@ -905,8 +954,7 @@ def render_three_column_findings(findings: list[dict[str, Any]]) -> None:
                 )
 
         with col:
-            st.markdown(
-                f"""
+            _render_html(f"""
                 <div class="vv-card">
                     <div class="vv-layer-col-header">
                         <span>{layer_title}</span>
@@ -914,9 +962,7 @@ def render_three_column_findings(findings: list[dict[str, Any]]) -> None:
                     </div>
                     {"".join(cards_html)}
                 </div>
-                """,
-                unsafe_allow_html=True,
-            )
+                """)
 
     with st.expander("Inspect Raw Evidence JSON (Technical Details)"):
         st.json(findings)
@@ -983,10 +1029,10 @@ def render_audit_command_view(
         download_key=f"{key_prefix}_pdf_download",
     )
 
-    st.markdown('<div class="vv-section-title">Side-by-Side Chart Verification</div>', unsafe_allow_html=True)
+    _render_html('<div class="vv-section-title">Side-by-Side Chart Verification</div>')
     c_left, c_right = st.columns(2)
     with c_left:
-        st.markdown(f"**{left_chart_title}**")
+        _render_html(f"**{left_chart_title}**")
         _render_plotly(_to_dark_figure(fig_dict), key=f"{key_prefix}_orig")
     with c_right:
         st.markdown(f"**{right_chart_title}**")
@@ -1434,15 +1480,255 @@ def render_tab_custom_upload() -> None:
     )
 
 
+# ---------------------------------------------------------------------------
+# Tab 4: Research & Benchmark Results (Person A 60-Case Comparison)
+# ---------------------------------------------------------------------------
+
+
+def _fmt_pct(val: Any) -> str:
+    """Format a float ratio (0.988) or percentage (98.8) cleanly as '98.8%'."""
+    if val is None:
+        return "N/A"
+    try:
+        num = float(val)
+    except (TypeError, ValueError):
+        return str(val)
+    if 0.0 <= num <= 1.0:
+        num *= 100.0
+    return f"{num:.1f}%"
+
+
+def _to_pct_num(val: Any) -> float | None:
+    """Convert ratio (0.988) or percentage (98.8) to 0-100 float."""
+    if val is None:
+        return None
+    try:
+        num = float(val)
+    except (TypeError, ValueError):
+        return None
+    return num * 100.0 if 0.0 <= num <= 1.0 else num
+
+
+def _deep_lookup(data: dict[str, Any], candidate_paths: tuple[tuple[str, ...], ...]) -> Any:
+    """Look up the first non-None value across multiple possible JSON key paths."""
+    for path in candidate_paths:
+        cur: Any = data
+        ok = True
+        for key in path:
+            if isinstance(cur, dict) and key in cur:
+                cur = cur[key]
+            else:
+                ok = False
+                break
+        if ok and cur is not None:
+            return cur
+    return None
+
+
+def _extract_benchmark_metrics(summary: dict[str, Any]) -> dict[str, Any]:
+    """Adaptively extract VeriVis Lite vs. Vision-Only LLM metrics from comparison_summary.json."""
+    verivis_f1 = _deep_lookup(
+        summary,
+        (
+            ("verivis_lite", "f1"),
+            ("verivis_lite", "f1_score"),
+            ("verivis", "f1"),
+            ("verivis", "f1_score"),
+            ("verivis_f1",),
+            ("verivis_lite_f1",),
+            ("metrics", "verivis_lite", "f1"),
+        ),
+    )
+    llm_f1 = _deep_lookup(
+        summary,
+        (
+            ("vision_only_llm", "f1"),
+            ("vision_only_llm", "f1_score"),
+            ("vision_llm", "f1"),
+            ("baseline", "f1"),
+            ("baseline", "f1_score"),
+            ("llm_baseline", "f1"),
+            ("baseline_f1",),
+            ("vision_llm_f1",),
+            ("metrics", "vision_only_llm", "f1"),
+        ),
+    )
+    verivis_fpr = _deep_lookup(
+        summary,
+        (
+            ("verivis_lite", "fpr"),
+            ("verivis_lite", "false_positive_rate"),
+            ("verivis", "fpr"),
+            ("verivis", "false_positive_rate"),
+            ("verivis_fpr",),
+            ("verivis_lite_fpr",),
+            ("metrics", "verivis_lite", "fpr"),
+        ),
+    )
+    llm_fpr = _deep_lookup(
+        summary,
+        (
+            ("vision_only_llm", "fpr"),
+            ("vision_only_llm", "false_positive_rate"),
+            ("vision_llm", "fpr"),
+            ("baseline", "fpr"),
+            ("baseline", "false_positive_rate"),
+            ("llm_baseline", "fpr"),
+            ("baseline_fpr",),
+            ("vision_llm_fpr",),
+            ("metrics", "vision_only_llm", "fpr"),
+        ),
+    )
+    p_value = _deep_lookup(
+        summary,
+        (
+            ("mcnemar_test", "p_value"),
+            ("mcnemar", "p_value"),
+            ("mcnemar_p_value",),
+            ("p_value",),
+            ("statistical_test", "p_value"),
+            ("significance", "p_value"),
+        ),
+    )
+    model_name = _deep_lookup(
+        summary,
+        (
+            ("vision_only_llm", "model"),
+            ("baseline", "model"),
+            ("baseline_model",),
+            ("llm_model",),
+        ),
+    ) or "gemini-3.5-flash-lite"
+
+    return {
+        "verivis_f1": _to_pct_num(verivis_f1),
+        "llm_f1": _to_pct_num(llm_f1),
+        "verivis_fpr": _to_pct_num(verivis_fpr),
+        "llm_fpr": _to_pct_num(llm_fpr),
+        "p_value": float(p_value) if p_value is not None else None,
+        "model_name": str(model_name),
+    }
+
+
+def render_tab_research_results() -> None:
+    """Render Tab 4: Research & Benchmark Results comparing VeriVis Lite vs. Vision-Only LLM."""
+    _render_html('<div class="vv-section-title">60-Case Empirical Evaluation: VeriVis Lite vs. Vision-Only LLM</div>')
+
+    if not COMPARISON_SUMMARY_PATH.is_file():
+        _render_html("""
+            <div class="vv-card">
+                <span class="vv-badge vv-badge-warn">Awaiting Benchmark Output</span>
+                <div class="vv-finding-title" style="margin-top:10px;">
+                    <code>benchmark/comparison_summary.json</code> not found yet
+                </div>
+                <div class="vv-finding-desc">
+                    Once Person A commits <code>benchmark/comparison_summary.json</code> and the comparison plots
+                    under <code>benchmark/plots/</code>, this tab will automatically display the 4-card KPI comparison,
+                    McNemar's statistical significance badge, and side-by-side accuracy charts.
+                </div>
+            </div>
+            """)
+    else:
+        try:
+            summary_data = json.loads(COMPARISON_SUMMARY_PATH.read_text(encoding="utf-8"))
+        except Exception as exc:
+            st.error(f"Could not parse `benchmark/comparison_summary.json`: {exc}")
+            summary_data = {}
+
+        m = _extract_benchmark_metrics(summary_data)
+        vv_f1_str = f"{m['verivis_f1']:.1f}%" if m["verivis_f1"] is not None else "N/A"
+        llm_f1_str = f"{m['llm_f1']:.1f}%" if m["llm_f1"] is not None else "N/A"
+        f1_gain_txt = (
+            f"+{m['verivis_f1'] - m['llm_f1']:.1f} pts over Vision-Only LLM"
+            if (m["verivis_f1"] is not None and m["llm_f1"] is not None)
+            else "Hybrid 3-layer deterministic + provenance engine"
+        )
+
+        if m["llm_fpr"] is not None and m["verivis_fpr"] is not None:
+            fpr_drop = m["llm_fpr"] - m["verivis_fpr"]
+            fpr_val_str = f"-{fpr_drop:.1f} pts" if fpr_drop >= 0 else f"+{abs(fpr_drop):.1f} pts"
+            fpr_sub_str = f"{m['llm_fpr']:.1f}% (LLM) → {m['verivis_fpr']:.1f}% (VeriVis)"
+        else:
+            fpr_val_str = "N/A"
+            fpr_sub_str = "False-positive rate comparison"
+
+        p_val = m["p_value"]
+        if p_val is not None:
+            p_str = "p < 0.0001" if p_val < 0.0001 else f"p = {p_val:.4f}"
+            if p_val < 0.05:
+                p_badge_html = '<span class="vv-badge vv-badge-pass" style="margin-top:6px;">H1 Statistically Proven (p &lt; 0.05)</span>'
+            else:
+                p_badge_html = '<span class="vv-badge vv-badge-warn" style="margin-top:6px;">Not Significant (p &gt;= 0.05)</span>'
+        else:
+            p_str = "N/A"
+            p_badge_html = '<span class="vv-badge vv-badge-warn" style="margin-top:6px;">McNemar Test Pending</span>'
+
+        c1, c2, c3, c4 = st.columns(4)
+        with c1:
+            _render_html(f"""
+                <div class="vv-kpi-card">
+                    <div class="vv-kpi-label">VeriVis Lite F1 Score</div>
+                    <div class="vv-kpi-value" style="color:#10B981;">{vv_f1_str}</div>
+                    <div class="vv-kpi-sub">{f1_gain_txt}</div>
+                </div>
+                """)
+        with c2:
+            _render_html(f"""
+                <div class="vv-kpi-card">
+                    <div class="vv-kpi-label">Vision-Only LLM F1</div>
+                    <div class="vv-kpi-value" style="color:#F59E0B;">{llm_f1_str}</div>
+                    <div class="vv-kpi-sub">Baseline: {html.escape(m['model_name'])}</div>
+                </div>
+                """)
+        with c3:
+            _render_html(f"""
+                <div class="vv-kpi-card">
+                    <div class="vv-kpi-label">False-Positive Rate Drop</div>
+                    <div class="vv-kpi-value" style="color:#38BDF8;">{fpr_val_str}</div>
+                    <div class="vv-kpi-sub">{fpr_sub_str}</div>
+                </div>
+                """)
+        with c4:
+            _render_html(f"""
+                <div class="vv-kpi-card">
+                    <div class="vv-kpi-label">McNemar's Test Significance</div>
+                    <div class="vv-kpi-value" style="color:#F8FAFC;">{p_str}</div>
+                    <div>{p_badge_html}</div>
+                </div>
+                """)
+
+        with st.expander("Inspect Raw comparison_summary.json"):
+            st.json(summary_data)
+
+    _render_html('<div class="vv-section-title">Benchmark Comparison Charts</div>')
+    p1, p2 = st.columns(2)
+    with p1:
+        _render_html('<div class="vv-card"><div class="vv-kpi-label">Overall Detection Metrics (Precision / Recall / F1)</div>')
+        if OVERALL_METRICS_PLOT.is_file():
+            _render_image(OVERALL_METRICS_PLOT)
+        else:
+            st.caption("Awaiting `benchmark/plots/overall_metrics.png` from Person A's benchmark run.")
+        _render_html("</div>")
+
+    with p2:
+        _render_html('<div class="vv-card"><div class="vv-kpi-label">Accuracy Breakdown by Misinformation Category</div>')
+        if CATEGORY_ACCURACY_PLOT.is_file():
+            _render_image(CATEGORY_ACCURACY_PLOT)
+        else:
+            st.caption("Awaiting `benchmark/plots/category_accuracy.png` from Person A's benchmark run.")
+        _render_html("</div>")
+
+
 def main() -> None:
     inject_command_center_css()
     render_hero_header()
 
-    tab_copilot, tab_benchmark, tab_upload = st.tabs(
+    tab_copilot, tab_benchmark, tab_upload, tab_research = st.tabs(
         [
             "🛡️ Live AI Copilot Guardrail",
             "📊 Benchmark Explorer (60 Real Cases)",
             "📁 Upload Your Own Chart",
+            "📈 Research & Benchmark Results",
         ]
     )
 
@@ -1454,6 +1740,9 @@ def main() -> None:
 
     with tab_upload:
         render_tab_custom_upload()
+
+    with tab_research:
+        render_tab_research_results()
 
 
 if __name__ == "__main__":
