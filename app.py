@@ -1654,7 +1654,7 @@ def render_tab_research_results() -> None:
 
         p_val = m["p_value"]
         if p_val is not None:
-            p_str = "p < 0.0001" if p_val < 0.0001 else f"p = {p_val:.4f}"
+            p_str = f"p = {p_val:.2e}" if p_val < 0.0001 else f"p = {p_val:.4f}"
             if p_val < 0.05:
                 p_badge_html = '<span class="vv-badge vv-badge-pass" style="margin-top:6px;">H1 Statistically Proven (p &lt; 0.05)</span>'
             else:
