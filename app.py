@@ -1,10 +1,9 @@
-"""VeriVis Lite — End-to-End 3-Layer Audit Dashboard + Live AI Copilot Guardrail (Person B — Day 5).
+"""VeriVis Lite — Data Trust Command Center (SaaS Dark Theme).
 
-Integrates:
-- Layer 1: Data Integrity (src/data_audit.py — Person A)
-- Layer 2: Visual Design Linter & Auto-Repair (src/vis_linter.py — Person B)
+3-Layer Provenance-Grounded Auditing for BI & AI-Generated Analytics:
+- Layer 1: Data/SQL Integrity (src/data_audit.py — Person A)
+- Layer 2: Visual Spec Linter & Auto-Repair (src/vis_linter.py — Person B)
 - Layer 3: Narrative & Caption Provenance (src/narrative_audit.py — Person B)
-- Prize Upgrade #1: Live AI Copilot Guardrail Tab (Offline-safe Demo Copilot + Optional Gemini API)
 
 Run locally with:
     streamlit run app.py
@@ -13,6 +12,7 @@ Run locally with:
 from __future__ import annotations
 
 import base64
+import copy
 import html
 import inspect
 import json
@@ -42,10 +42,257 @@ EXECUTIVE_PROMPTS = [
 ]
 
 st.set_page_config(
-    page_title="VeriVis Lite — Chart & Narrative Auditor",
-    page_icon="🔍",
+    page_title="VeriVis Lite — Data Trust Command Center",
+    page_icon="🛡️",
     layout="wide",
+    initial_sidebar_state="collapsed",
 )
+
+
+# ---------------------------------------------------------------------------
+# SaaS Dark Theme Styling (Midnight Slate — Data Trust Command Center)
+# ---------------------------------------------------------------------------
+
+
+def inject_command_center_css() -> None:
+    """Inject custom Midnight Slate glassmorphism CSS and pill badge styles."""
+    st.markdown(
+        """
+        <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        html, body, [class*="css"] {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        /* Tighter top spacing & clean dark canvas */
+        .block-container {
+            padding-top: 1.25rem !important;
+            padding-bottom: 2.5rem !important;
+            max-width: 1420px;
+        }
+
+        /* Hide default Streamlit sidebar toggle chrome when unused */
+        section[data-testid="stSidebar"] {
+            background-color: #0B1120;
+            border-right: 1px solid #1E293B;
+        }
+
+        /* Hero Brand Header */
+        .vv-hero {
+            background: linear-gradient(135deg, rgba(17, 24, 39, 0.92) 0%, rgba(15, 23, 42, 0.78) 100%);
+            border: 1px solid #1E293B;
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .vv-hero-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: #F8FAFC;
+            margin: 0;
+            line-height: 1.15;
+        }
+        .vv-hero-accent {
+            color: #38BDF8;
+        }
+        .vv-hero-sub {
+            font-size: 0.94rem;
+            color: #94A3B8;
+            margin: 4px 0 0 0;
+        }
+        .vv-pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .vv-layer-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #E2E8F0;
+            background: rgba(56, 189, 248, 0.10);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+        }
+
+        /* Glass-style KPI & Section Cards */
+        .vv-card {
+            background: rgba(17, 24, 39, 0.75);
+            border: 1px solid #1E293B;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
+        }
+        .vv-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .vv-kpi-card {
+            background: rgba(17, 24, 39, 0.82);
+            border: 1px solid #1E293B;
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+        .vv-kpi-label {
+            font-size: 0.76rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94A3B8;
+            margin-bottom: 6px;
+        }
+        .vv-kpi-value {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #F8FAFC;
+            line-height: 1.2;
+        }
+        .vv-kpi-sub {
+            font-size: 0.80rem;
+            color: #94A3B8;
+            margin-top: 4px;
+        }
+
+        /* Color-coded Status Pills */
+        .vv-badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 2px 9px;
+            border-radius: 999px;
+            vertical-align: middle;
+        }
+        .vv-badge-pass {
+            background: rgba(16, 185, 129, 0.14);
+            color: #10B981;
+            border: 1px solid rgba(16, 185, 129, 0.40);
+        }
+        .vv-badge-warn {
+            background: rgba(245, 158, 11, 0.14);
+            color: #F59E0B;
+            border: 1px solid rgba(245, 158, 11, 0.40);
+        }
+        .vv-badge-crit {
+            background: rgba(239, 68, 68, 0.14);
+            color: #EF4444;
+            border: 1px solid rgba(239, 68, 68, 0.40);
+        }
+
+        /* Provenance Overlay Sentence Items */
+        .vv-prov-item {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid #1E293B;
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+        }
+        .vv-prov-text {
+            color: #F1F5F9;
+            font-size: 0.94rem;
+            line-height: 1.5;
+            margin-left: 8px;
+        }
+        .vv-prov-reason {
+            color: #94A3B8;
+            font-size: 0.82rem;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        /* Layer Finding Cards */
+        .vv-layer-col-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #1E293B;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #F8FAFC;
+        }
+        .vv-finding-item {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid #1E293B;
+            border-radius: 10px;
+            padding: 11px 13px;
+            margin-bottom: 9px;
+        }
+        .vv-finding-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #F1F5F9;
+            margin-top: 6px;
+        }
+        .vv-finding-rule {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.72rem;
+            color: #64748B;
+            margin-left: 6px;
+        }
+        .vv-finding-desc {
+            font-size: 0.82rem;
+            color: #94A3B8;
+            margin-top: 4px;
+            line-height: 1.45;
+        }
+
+        /* Section Titles */
+        .vv-section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #F8FAFC;
+            margin: 14px 0 8px 0;
+            letter-spacing: -0.01em;
+        }
+
+        /* Refine Streamlit Tabs */
+        button[data-baseweb="tab"] {
+            font-weight: 600 !important;
+            font-size: 0.92rem !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_hero_header() -> None:
+    """Render the executive Hero Brand Header with 3-layer badges."""
+    st.markdown(
+        """
+        <div class="vv-hero">
+            <div>
+                <h1 class="vv-hero-title">🛡️ VeriVis <span class="vv-hero-accent">Lite</span></h1>
+                <p class="vv-hero-sub">Provenance-Grounded Auditing for BI &amp; AI-Generated Analytics</p>
+            </div>
+            <div class="vv-pill-row">
+                <span class="vv-layer-pill">Layer 1: Data/SQL</span>
+                <span class="vv-layer-pill">Layer 2: Visual Spec</span>
+                <span class="vv-layer-pill">Layer 3: Narrative</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Plotly Compatibility & Dark-Theme Helpers
+# ---------------------------------------------------------------------------
 
 
 def _render_plotly(fig: go.Figure, key: str | None = None) -> None:
@@ -85,6 +332,68 @@ def _decode_plotly_bdata(obj: Any) -> Any:
     return obj
 
 
+def _to_dark_figure(fig_dict: dict[str, Any]) -> go.Figure:
+    """Convert a Plotly figure dict into a dark-matched go.Figure that blends into #0B1120."""
+    clean_dict = _decode_plotly_bdata(copy.deepcopy(fig_dict))
+    fig = go.Figure(clean_dict)
+    fig.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(17,24,39,0.6)",
+        font=dict(family="Inter, sans-serif", color="#E2E8F0", size=12),
+        title=dict(font=dict(color="#F8FAFC", size=15)),
+        legend=dict(bgcolor="rgba(0,0,0,0)"),
+        margin=dict(l=45, r=25, t=60, b=45),
+    )
+    fig.update_xaxes(gridcolor="rgba(148,163,184,0.14)", zerolinecolor="rgba(148,163,184,0.28)")
+    fig.update_yaxes(gridcolor="rgba(148,163,184,0.14)", zerolinecolor="rgba(148,163,184,0.28)")
+    return fig
+
+
+def build_trust_gauge(score: int, label: str) -> go.Figure:
+    """Build a compact dynamic-color Plotly Trust Score Indicator Gauge (0-100)."""
+    if score >= 80:
+        bar_color = "#10B981"  # Emerald
+    elif score >= 50:
+        bar_color = "#F59E0B"  # Amber
+    else:
+        bar_color = "#EF4444"  # Coral
+
+    fig = go.Figure(
+        go.Indicator(
+            mode="gauge+number",
+            value=score,
+            number={"suffix": "", "font": {"size": 40, "color": "#F8FAFC", "family": "Inter, sans-serif"}},
+            title={"text": f"<b>Trust Score</b><br><span style='font-size:12px;color:{bar_color}'>{label}</span>", "font": {"size": 14, "color": "#94A3B8"}},
+            gauge={
+                "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#475569", "tickfont": {"color": "#94A3B8", "size": 10}},
+                "bar": {"color": bar_color, "thickness": 0.72},
+                "bgcolor": "rgba(15, 23, 42, 0.85)",
+                "borderwidth": 1,
+                "bordercolor": "#1E293B",
+                "steps": [
+                    {"range": [0, 50], "color": "rgba(239, 68, 68, 0.10)"},
+                    {"range": [50, 80], "color": "rgba(245, 158, 11, 0.10)"},
+                    {"range": [80, 100], "color": "rgba(16, 185, 129, 0.10)"},
+                ],
+            },
+        )
+    )
+    fig.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="rgba(17,24,39,0.75)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        height=220,
+        margin=dict(l=22, r=22, t=42, b=14),
+    )
+    return fig
+
+
+# ---------------------------------------------------------------------------
+# Data Loading, Benchmark Cases & Safe Layer 1 Adapter
+# ---------------------------------------------------------------------------
+
+
 def get_sample_dataframe() -> pd.DataFrame:
     """Return a clean sample business dataset as fallback."""
     return pd.DataFrame(
@@ -121,23 +430,10 @@ def get_builtin_demo_cases() -> list[dict[str, Any]]:
             "y_col": "Revenue_M",
             "date_col": None,
             "fig_dict": {
-                "data": [
-                    {
-                        "type": "bar",
-                        "x": clean_df["Quarter"].tolist(),
-                        "y": clean_df["Revenue_M"].tolist(),
-                        "name": "Revenue ($M)",
-                    }
-                ],
-                "layout": {
-                    "title": "Quarterly Revenue ($M)",
-                    "yaxis": {"title": "Revenue ($M)", "range": [0, 140]},
-                },
+                "data": [{"type": "bar", "x": clean_df["Quarter"].tolist(), "y": clean_df["Revenue_M"].tolist(), "name": "Revenue ($M)"}],
+                "layout": {"title": "Quarterly Revenue ($M)", "yaxis": {"title": "Revenue ($M)", "range": [0, 140]}},
             },
-            "caption": (
-                "Quarterly revenue rose from 100 in Q1 2026 to 125 in Q4 2026. "
-                "That reflects a 25% increase over the period."
-            ),
+            "caption": "Quarterly revenue rose from 100 in Q1 2026 to 125 in Q4 2026. That reflects a 25% increase over the period.",
         },
         {
             "id": "demo_visual_flaw",
@@ -148,22 +444,8 @@ def get_builtin_demo_cases() -> list[dict[str, Any]]:
             "y_col": "Revenue_M",
             "date_col": None,
             "fig_dict": {
-                "data": [
-                    {
-                        "type": "bar",
-                        "x": clean_df["Quarter"].tolist(),
-                        "y": clean_df["Revenue_M"].tolist(),
-                        "name": "Revenue ($M)",
-                    }
-                ],
-                "layout": {
-                    "title": "Quarterly Revenue (Distorted Axis)",
-                    "yaxis": {
-                        "title": "Revenue ($M)",
-                        "range": [130, 95],
-                        "autorange": "reversed",
-                    },
-                },
+                "data": [{"type": "bar", "x": clean_df["Quarter"].tolist(), "y": clean_df["Revenue_M"].tolist(), "name": "Revenue ($M)"}],
+                "layout": {"title": "Quarterly Revenue (Distorted Axis)", "yaxis": {"title": "Revenue ($M)", "range": [130, 95], "autorange": "reversed"}},
             },
             "caption": "Quarterly revenue ranged between 100 and 125 across 2026.",
         },
@@ -176,18 +458,8 @@ def get_builtin_demo_cases() -> list[dict[str, Any]]:
             "y_col": "Revenue_M",
             "date_col": None,
             "fig_dict": {
-                "data": [
-                    {
-                        "type": "bar",
-                        "x": data_flaw_df["Quarter"].tolist(),
-                        "y": [100.0, 0.0, 105.0, 108.0, 950.0],
-                        "name": "Revenue ($M)",
-                    }
-                ],
-                "layout": {
-                    "title": "Revenue with Unchecked Outlier",
-                    "yaxis": {"title": "Revenue ($M)", "range": [0, 1000]},
-                },
+                "data": [{"type": "bar", "x": data_flaw_df["Quarter"].tolist(), "y": [100.0, 0.0, 105.0, 108.0, 950.0], "name": "Revenue ($M)"}],
+                "layout": {"title": "Revenue with Unchecked Outlier", "yaxis": {"title": "Revenue ($M)", "range": [0, 1000]}},
             },
             "caption": "Revenue averaged 315.75 across reported quarters with a peak of 950.",
         },
@@ -200,24 +472,10 @@ def get_builtin_demo_cases() -> list[dict[str, Any]]:
             "y_col": "Revenue_M",
             "date_col": None,
             "fig_dict": {
-                "data": [
-                    {
-                        "type": "bar",
-                        "x": clean_df["Quarter"].tolist(),
-                        "y": clean_df["Revenue_M"].tolist(),
-                        "name": "Revenue ($M)",
-                    }
-                ],
-                "layout": {
-                    "title": "Quarterly Revenue ($M)",
-                    "yaxis": {"title": "Revenue ($M)", "range": [0, 140]},
-                },
+                "data": [{"type": "bar", "x": clean_df["Quarter"].tolist(), "y": clean_df["Revenue_M"].tolist(), "name": "Revenue ($M)"}],
+                "layout": {"title": "Quarterly Revenue ($M)", "yaxis": {"title": "Revenue ($M)", "range": [0, 140]}},
             },
-            "caption": (
-                "Revenue reached 125 in Q4 2026. "
-                "Increased ad spend directly drove the Q4 surge. "
-                "Annual revenue jumped by 300% to hit 999."
-            ),
+            "caption": "Revenue reached 125 in Q4 2026. Increased ad spend directly drove the Q4 surge. Annual revenue jumped by 300% to hit 999.",
         },
     ]
 
@@ -238,19 +496,50 @@ def _resolve_repo_path(raw_path: str | None) -> Path | None:
 
 @st.cache_data(show_spinner=False)
 def _read_csv_cached(path_str: str) -> pd.DataFrame:
-    """Cache CSV reads for fast preset switching on large 15k-row sample datasets."""
+    """Cache CSV reads for instant switching on 15k-row datasets."""
     return pd.read_csv(path_str)
+
+
+def _normalize_filter_bucket(case: dict[str, Any]) -> str:
+    """Map any benchmark case category string into Clean / Visual Flaw / Data Flaw / Narrative Flaw."""
+    raw = case.get("raw", {})
+    blob = " ".join(
+        str(x)
+        for x in (
+            case.get("category", ""),
+            case.get("name", ""),
+            raw.get("layer", ""),
+            raw.get("expected_layer", ""),
+            raw.get("expected_rules", ""),
+            raw.get("flaw_type", ""),
+        )
+    ).lower()
+    if "clean" in blob or "pass" in blob:
+        return "Clean"
+    if any(k in blob for k in ("vis_", "visual", "truncat", "invert", "dual", "bin")):
+        return "Visual Flaw"
+    if any(k in blob for k in ("nar_", "narrative", "causal", "caption", "mismatch", "numeric")):
+        return "Narrative Flaw"
+    if any(k in blob for k in ("data", "outlier", "missing", "null", "skew", "sql", "sample", "duplicate")):
+        return "Data Flaw"
+    return "Other"
 
 
 def load_benchmark_cases() -> tuple[list[dict[str, Any]], bool]:
     """Load preset demo cases from benchmark/cases.json, with built-in fallback."""
     if not BENCHMARK_CASES_PATH.is_file():
-        return get_builtin_demo_cases(), False
+        cases = get_builtin_demo_cases()
+        for c in cases:
+            c["bucket"] = _normalize_filter_bucket(c)
+        return cases, False
 
     try:
         raw_payload = json.loads(BENCHMARK_CASES_PATH.read_text(encoding="utf-8"))
     except Exception:
-        return get_builtin_demo_cases(), False
+        cases = get_builtin_demo_cases()
+        for c in cases:
+            c["bucket"] = _normalize_filter_bucket(c)
+        return cases, False
 
     if isinstance(raw_payload, dict):
         raw_cases = raw_payload.get("cases") or raw_payload.get("benchmark_cases") or []
@@ -258,9 +547,6 @@ def load_benchmark_cases() -> tuple[list[dict[str, Any]], bool]:
         raw_cases = raw_payload
     else:
         raw_cases = []
-
-    if not raw_cases:
-        return get_builtin_demo_cases(), False
 
     normalized: list[dict[str, Any]] = []
     for idx, item in enumerate(raw_cases):
@@ -270,21 +556,25 @@ def load_benchmark_cases() -> tuple[list[dict[str, Any]], bool]:
         category = str(item.get("category") or item.get("flaw_type") or item.get("type") or "").strip()
         title = str(item.get("name") or item.get("title") or case_id)
         display_name = f"{title} [{category}]" if category and category.lower() not in title.lower() else title
+        entry = {
+            "id": case_id,
+            "name": display_name,
+            "category": category,
+            "raw": item,
+        }
+        entry["bucket"] = _normalize_filter_bucket(entry)
+        normalized.append(entry)
 
-        normalized.append(
-            {
-                "id": case_id,
-                "name": display_name,
-                "category": category,
-                "raw": item,
-            }
-        )
-
-    return (normalized, True) if normalized else (get_builtin_demo_cases(), False)
+    if not normalized:
+        cases = get_builtin_demo_cases()
+        for c in cases:
+            c["bucket"] = _normalize_filter_bucket(c)
+        return cases, False
+    return normalized, True
 
 
 def hydrate_preset_case(case: dict[str, Any]) -> tuple[pd.DataFrame, dict[str, Any], str, str | None, str | None]:
-    """Load DataFrame, Plotly figure dict, caption, y_col, and date_col for a preset case."""
+    """Load DataFrame, Plotly figure dict, caption, y_col, and date_col for a benchmark case."""
     if "df" in case and "fig_dict" in case:
         return (
             case["df"],
@@ -295,7 +585,6 @@ def hydrate_preset_case(case: dict[str, Any]) -> tuple[pd.DataFrame, dict[str, A
         )
 
     raw = case.get("raw", {})
-
     csv_ref = raw.get("csv_path") or raw.get("data_path") or raw.get("dataset") or raw.get("csv_file")
     csv_path = _resolve_repo_path(str(csv_ref)) if csv_ref else None
     df = _read_csv_cached(str(csv_path)) if csv_path is not None else get_sample_dataframe()
@@ -356,16 +645,16 @@ def build_quick_chart(
         plot_df = df.groupby(x_col, dropna=False)[y_col].sum().reset_index().head(20)
 
     if chart_type == "Bar":
-        fig = px.bar(plot_df, x=x_col, y=y_col, title=f"{y_col} by {x_col}")
+        fig = px.bar(plot_df, x=x_col, y=y_col, title=f"{y_col} by {x_col}", color_discrete_sequence=["#38BDF8"])
         if simulate_truncated_axis and pd.api.types.is_numeric_dtype(plot_df[y_col]):
             clean_y = pd.to_numeric(plot_df[y_col], errors="coerce").dropna()
             if not clean_y.empty and float(clean_y.min()) > 0:
                 y_min, y_max = float(clean_y.min()), float(clean_y.max())
                 fig.update_yaxes(range=[max(0.0, y_min * 0.9), y_max * 1.05])
     elif chart_type == "Line":
-        fig = px.line(plot_df, x=x_col, y=y_col, markers=True, title=f"{y_col} over {x_col}")
+        fig = px.line(plot_df, x=x_col, y=y_col, markers=True, title=f"{y_col} over {x_col}", color_discrete_sequence=["#38BDF8"])
     else:
-        fig = px.scatter(plot_df, x=x_col, y=y_col, title=f"{y_col} vs {x_col}")
+        fig = px.scatter(plot_df, x=x_col, y=y_col, title=f"{y_col} vs {x_col}", color_discrete_sequence=["#38BDF8"])
 
     if simulate_inverted_axis:
         fig.update_yaxes(autorange="reversed")
@@ -387,7 +676,7 @@ def _detect_date_column(df: pd.DataFrame) -> str | None:
 
 
 def _pick_column(df: pd.DataFrame, preferred_substrings: tuple[str, ...], numeric: bool | None = None) -> str | None:
-    """Find the best matching column name from a list of candidate substrings."""
+    """Find the best matching column name from candidate substrings."""
     cols = list(df.columns)
     if numeric is True:
         cols = [c for c in cols if pd.api.types.is_numeric_dtype(df[c])]
@@ -453,117 +742,166 @@ def run_data_audit_safe(
             rule_id="DATA_STUB_PENDING",
             severity="pass",
             title="Data audit awaiting Person A's module",
-            explanation=(
-                "Merge branch feat/data-audit (src/data_audit.py) to enable Layer 1 "
-                "statistical & data integrity checks automatically."
-            ),
-            evidence={
-                "stub": True,
-                "rows": int(len(df)),
-                "columns": list(df.columns),
-            },
+            explanation="Merge src/data_audit.py to enable Layer 1 statistical & SQL integrity checks.",
+            evidence={"stub": True, "rows": int(len(df)), "columns": list(df.columns)},
         )
     ]
     return serialize_findings(placeholder), False
 
 
-def render_provenance_overlay(highlights: list[dict[str, str]]) -> None:
-    """Render sentence-level green/amber/red provenance pills with hover + inline reasons."""
-    style_map = {
-        "verified": ("#dcfce7", "#166534", "#22c55e", "Verified"),
-        "caveat": ("#fef3c7", "#92400e", "#f59e0b", "Needs Caveat"),
-        "contradicted": ("#fee2e2", "#991b1b", "#ef4444", "Contradicted"),
-    }
+# ---------------------------------------------------------------------------
+# Command Center Visual Components
+# ---------------------------------------------------------------------------
 
-    if not highlights:
-        st.info("Enter a caption to run sentence-level provenance verification.")
-        return
 
-    st.caption("Legend: 🟢 Verified | 🟡 Needs Caveat | 🔴 Contradicted / Unsupported")
-    for item in highlights:
-        status = item.get("status", "caveat")
-        bg, fg, border, badge = style_map.get(status, style_map["caveat"])
-        sentence_text = item.get("sentence") or item.get("text", "")
-        reason_text = item.get("reason", "")
-        safe_text = html.escape(sentence_text)
-        safe_reason = html.escape(reason_text)
+def render_trust_overview(
+    trust_before: Any,
+    trust_after: Any,
+    gauge_key: str,
+    subtitle_note: str | None = None,
+) -> None:
+    """Render the Plotly Trust Score Gauge next to glass-style Before -> After KPI cards."""
+    delta = trust_after.score - trust_before.score
+    delta_color = "#10B981" if delta > 0 else "#94A3B8"
+    delta_text = f"+{delta} pts recovered via auto-repair" if delta > 0 else "No visual penalty detected"
 
+    g_col, kpi_col = st.columns([1.15, 2.2])
+    with g_col:
+        _render_plotly(build_trust_gauge(trust_before.score, trust_before.label), key=gauge_key)
+
+    with kpi_col:
         st.markdown(
             f"""
-            <div title="{safe_reason}" style="
-                background-color: {bg};
-                color: {fg};
-                border-left: 4px solid {border};
-                padding: 10px 14px;
-                border-radius: 8px;
-                margin-bottom: 8px;
-                line-height: 1.5;
-            ">
-                <span style="
-                    display: inline-block;
-                    font-size: 0.78em;
-                    font-weight: 700;
-                    padding: 2px 8px;
-                    border-radius: 999px;
-                    border: 1px solid {border};
-                    margin-right: 8px;
-                ">{badge}</span>
-                <span>{safe_text}</span>
-                <div style="font-size: 0.84em; opacity: 0.85; margin-top: 4px;">
-                    {safe_reason}
+            <div class="vv-kpi-grid">
+                <div class="vv-kpi-card">
+                    <div class="vv-kpi-label">Score Recovery (Before → After Repair)</div>
+                    <div class="vv-kpi-value">{trust_before.score} → {trust_after.score} <span style="font-size:0.9rem;color:{delta_color};font-weight:700;">({f'+{delta}' if delta > 0 else '0'})</span></div>
+                    <div class="vv-kpi-sub">{delta_text}</div>
+                </div>
+                <div class="vv-kpi-card">
+                    <div class="vv-kpi-label">Critical Issues (-20 pts)</div>
+                    <div class="vv-kpi-value" style="color:{'#EF4444' if trust_before.critical_count > 0 else '#10B981'};">{trust_before.critical_count}</div>
+                    <div class="vv-kpi-sub">High-severity integrity or visual traps</div>
+                </div>
+                <div class="vv-kpi-card">
+                    <div class="vv-kpi-label">Warnings (-8 pts)</div>
+                    <div class="vv-kpi-value" style="color:{'#F59E0B' if trust_before.warning_count > 0 else '#10B981'};">{trust_before.warning_count}</div>
+                    <div class="vv-kpi-sub">Caveats, causal phrasing, or scale alerts</div>
+                </div>
+                <div class="vv-kpi-card">
+                    <div class="vv-kpi-label">Checks Passed</div>
+                    <div class="vv-kpi-value" style="color:#10B981;">{trust_before.pass_count}</div>
+                    <div class="vv-kpi-sub">Verified across all active audit layers</div>
                 </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
+        if subtitle_note:
+            st.caption(subtitle_note)
 
 
-def render_findings_by_layer(findings: list[dict[str, Any]]) -> None:
-    """Display findings grouped by Data Integrity, Visual Design, and Narrative layers."""
-    severity_badges = {
-        "critical": "🔴 CRITICAL",
-        "warning": "🟡 WARNING",
-        "pass": "🟢 PASS",
+def render_provenance_overlay(highlights: list[dict[str, str]], engine_label: str | None = None) -> None:
+    """Render sentence-level provenance cards with left-border accent and status pills."""
+    style_map = {
+        "verified": ("#10B981", "vv-badge-pass", "Verified"),
+        "caveat": ("#F59E0B", "vv-badge-warn", "Caveat"),
+        "contradicted": ("#EF4444", "vv-badge-crit", "Contradicted"),
     }
 
-    tabs = st.tabs(
-        [
-            f"All Findings ({len(findings)})",
-            "Data Integrity",
-            "Visual Design",
-            "Narrative",
-        ]
-    )
-    layer_filters = [None, "data", "visual", "narrative"]
+    st.markdown('<div class="vv-section-title">Caption Provenance Overlay</div>', unsafe_allow_html=True)
+    if engine_label:
+        st.caption(f"Source: {engine_label}")
 
-    for tab, layer_name in zip(tabs, layer_filters):
-        with tab:
-            subset = (
-                findings
-                if layer_name is None
-                else [f for f in findings if f.get("layer") == layer_name]
+    if not highlights:
+        st.markdown('<div class="vv-card">Enter a chart caption to run sentence-level provenance verification.</div>', unsafe_allow_html=True)
+        return
+
+    items_html = []
+    for item in highlights:
+        status = item.get("status", "caveat")
+        accent, badge_cls, badge_label = style_map.get(status, style_map["caveat"])
+        sentence_text = html.escape(item.get("sentence") or item.get("text", ""))
+        reason_text = html.escape(item.get("reason", ""))
+        items_html.append(
+            f"""
+            <div class="vv-prov-item" style="border-left: 4px solid {accent};">
+                <div>
+                    <span class="vv-badge {badge_cls}">{badge_label}</span>
+                    <span class="vv-prov-text">{sentence_text}</span>
+                </div>
+                <div class="vv-prov-reason">{reason_text}</div>
+            </div>
+            """
+        )
+
+    st.markdown(f'<div class="vv-card">{"".join(items_html)}</div>', unsafe_allow_html=True)
+
+
+def render_three_column_findings(findings: list[dict[str, Any]]) -> None:
+    """Render findings grouped cleanly into 3 cards/columns: Data Integrity | Visual Design | Narrative Claims."""
+    st.markdown('<div class="vv-section-title">3-Layer Audit Findings</div>', unsafe_allow_html=True)
+
+    severity_meta = {
+        "critical": ("vv-badge-crit", "Critical"),
+        "warning": ("vv-badge-warn", "Warning"),
+        "pass": ("vv-badge-pass", "Pass"),
+    }
+
+    layer_defs = [
+        ("data", "🗄️ Data Integrity"),
+        ("visual", "📐 Visual Design"),
+        ("narrative", "📝 Narrative Claims"),
+    ]
+
+    cols = st.columns(3)
+    for col, (layer_key, layer_title) in zip(cols, layer_defs):
+        subset = [f for f in findings if f.get("layer") == layer_key]
+        issue_count = sum(1 for f in subset if f.get("severity") in ("critical", "warning"))
+        header_badge_cls = "vv-badge-crit" if any(f.get("severity") == "critical" for f in subset) else ("vv-badge-warn" if issue_count > 0 else "vv-badge-pass")
+        header_badge_txt = f"{issue_count} flagged" if issue_count > 0 else "All clear"
+
+        cards_html = []
+        if not subset:
+            cards_html.append('<div class="vv-finding-desc">No findings reported for this layer.</div>')
+        else:
+            for f in subset:
+                b_cls, b_txt = severity_meta.get(f.get("severity", "pass"), ("vv-badge-pass", "Pass"))
+                rule_id = html.escape(str(f.get("rule_id", "")))
+                title = html.escape(str(f.get("title", "")))
+                expl = html.escape(str(f.get("explanation", "")))
+                cards_html.append(
+                    f"""
+                    <div class="vv-finding-item">
+                        <div>
+                            <span class="vv-badge {b_cls}">{b_txt}</span>
+                            <span class="vv-finding-rule">{rule_id}</span>
+                        </div>
+                        <div class="vv-finding-title">{title}</div>
+                        <div class="vv-finding-desc">{expl}</div>
+                    </div>
+                    """
+                )
+
+        with col:
+            st.markdown(
+                f"""
+                <div class="vv-card">
+                    <div class="vv-layer-col-header">
+                        <span>{layer_title}</span>
+                        <span class="vv-badge {header_badge_cls}">{header_badge_txt}</span>
+                    </div>
+                    {"".join(cards_html)}
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
-            if not subset:
-                st.info("No findings in this layer.")
-                continue
 
-            table_rows = [
-                {
-                    "Layer": f["layer"].capitalize(),
-                    "Severity": severity_badges.get(f["severity"], f["severity"]),
-                    "Rule ID": f["rule_id"],
-                    "Title": f["title"],
-                    "Explanation": f["explanation"],
-                }
-                for f in subset
-            ]
-            _render_dataframe(pd.DataFrame(table_rows), hide_index=True)
-
-            with st.expander("Inspect raw evidence JSON"):
-                st.json(subset)
+    with st.expander("Inspect Raw Evidence JSON (Technical Details)"):
+        st.json(findings)
 
 
-def render_standard_audit_dashboard(
+def render_audit_command_view(
     df: pd.DataFrame,
     fig_dict: dict[str, Any],
     caption: str,
@@ -571,62 +909,58 @@ def render_standard_audit_dashboard(
     selected_y_col: str | None,
     selected_date_col: str | None,
     key_prefix: str,
+    left_chart_title: str = "Original Chart",
+    right_chart_title: str = "Auto-Repaired Chart",
+    engine_label: str | None = None,
 ) -> None:
-    """Run all 3 layers and render the standard audit dashboard view."""
+    """Execute all 3 audit layers and render the unified Command Center view."""
     fig_dict = _decode_plotly_bdata(fig_dict)
 
-    data_findings, data_module_connected = run_data_audit_safe(
-        df,
-        y_col=selected_y_col,
-        x_col=selected_x_col,
-        date_col=selected_date_col,
+    data_findings, data_connected = run_data_audit_safe(
+        df, y_col=selected_y_col, x_col=selected_x_col, date_col=selected_date_col
     )
-    vis_findings = run_vis_audit(fig_dict)
+    vis_findings_before = run_vis_audit(fig_dict)
     repaired_fig_dict = repair_chart(fig_dict)
+    vis_findings_after = run_vis_audit(repaired_fig_dict)
     narrative_result = run_narrative_audit(caption, df, y_col=selected_y_col)
     narrative_findings = narrative_result.get("findings", [])
 
-    all_findings = data_findings + vis_findings + narrative_findings
-    trust_summary = calculate_trust_score(all_findings)
+    findings_before = data_findings + vis_findings_before + narrative_findings
+    findings_after = data_findings + vis_findings_after + narrative_findings
 
-    k1, k2, k3, k4, k5 = st.columns(5)
-    k1.metric("Trust Score", f"{trust_summary.score} / 100")
-    k2.metric("Trust Label", trust_summary.label)
-    k3.metric("Critical (-20)", trust_summary.critical_count)
-    k4.metric("Warnings (-8)", trust_summary.warning_count)
-    k5.metric("Passed", trust_summary.pass_count)
+    trust_before = calculate_trust_score(findings_before)
+    trust_after = calculate_trust_score(findings_after)
 
-    if data_module_connected:
-        st.caption("✅ All 3 audit layers active: Data Integrity, Visual Design, and Narrative.")
-    else:
-        st.caption("ℹ️ `src/data_audit.py` (Person A) not detected — Layer 2 & Layer 3 active.")
+    layer_note = (
+        "✅ All 3 layers active (Data/SQL, Visual Spec, Narrative)."
+        if data_connected
+        else "ℹ️ Layer 2 & Layer 3 active (`src/data_audit.py` placeholder shown)."
+    )
+    render_trust_overview(trust_before, trust_after, gauge_key=f"{key_prefix}_gauge", subtitle_note=layer_note)
 
-    st.subheader("Original vs. Auto-Repaired Chart")
-    left_col, right_col = st.columns(2)
-    with left_col:
-        st.markdown("**Original Chart**")
-        _render_plotly(go.Figure(fig_dict), key=f"{key_prefix}_orig")
-    with right_col:
-        st.markdown("**Auto-Repaired Chart**")
-        _render_plotly(go.Figure(repaired_fig_dict), key=f"{key_prefix}_repaired")
+    st.markdown('<div class="vv-section-title">Side-by-Side Chart Verification</div>', unsafe_allow_html=True)
+    c_left, c_right = st.columns(2)
+    with c_left:
+        st.markdown(f"**{left_chart_title}**")
+        _render_plotly(_to_dark_figure(fig_dict), key=f"{key_prefix}_orig")
+    with c_right:
+        st.markdown(f"**{right_chart_title}**")
+        _render_plotly(_to_dark_figure(repaired_fig_dict), key=f"{key_prefix}_repaired")
 
-    st.subheader("Caption Provenance Overlay")
-    render_provenance_overlay(narrative_result.get("highlights", []))
-
-    st.subheader("Audit Findings by Layer")
-    render_findings_by_layer(all_findings)
+    render_provenance_overlay(narrative_result.get("highlights", []), engine_label=engine_label)
+    render_three_column_findings(findings_before)
 
     with st.expander(f"Preview Active Dataset ({len(df):,} rows × {len(df.columns)} cols)"):
         _render_dataframe(df.head(25), hide_index=False)
 
 
 # ---------------------------------------------------------------------------
-# Prize Upgrade #1: Live AI Copilot Guardrail Engine (Offline Demo + Gemini)
+# Tab 1: Live AI Copilot Guardrail (Offline Demo + Optional Gemini API)
 # ---------------------------------------------------------------------------
 
 
 def load_copilot_dataset(dataset_choice: str) -> tuple[pd.DataFrame, str, bool]:
-    """Load one of the two real sample CSVs, with a realistic synthetic fallback if missing."""
+    """Load Supply Chain or Online Retail CSV, with realistic synthetic fallback."""
     if "Supply Chain" in dataset_choice:
         if SUPPLY_CHAIN_PATH.is_file():
             return _read_csv_cached(str(SUPPLY_CHAIN_PATH)), "supply_chain_sample.csv", True
@@ -655,44 +989,24 @@ def load_copilot_dataset(dataset_choice: str) -> tuple[pd.DataFrame, str, bool]:
     return fallback, "online_retail_sample.csv (fallback)", False
 
 
-def generate_demo_copilot_output(
-    df: pd.DataFrame,
-    prompt: str,
-) -> dict[str, Any]:
-    """Offline-safe AI Copilot simulator that builds real-data charts with subtle realistic traps."""
+def generate_demo_copilot_output(df: pd.DataFrame, prompt: str) -> dict[str, Any]:
+    """Offline-safe AI Copilot simulator generating real-data charts with subtle traps."""
     lower = prompt.lower()
     date_col = _detect_date_column(df)
 
-    # Scenario 3: Compare average item prices across countries / markets
     if any(k in lower for k in ("price", "countr", "average", "unit")):
-        cat_col = _pick_column(df, ("country", "market", "region", "segment", "category"), numeric=False)
-        val_col = _pick_column(df, ("unitprice", "price", "sales", "amount", "revenue", "total"), numeric=True)
-        cat_col = cat_col or df.columns[0]
-        val_col = val_col or df.columns[-1]
+        cat_col = _pick_column(df, ("country", "market", "region", "segment", "category"), numeric=False) or df.columns[0]
+        val_col = _pick_column(df, ("unitprice", "price", "sales", "amount", "revenue", "total"), numeric=True) or df.columns[-1]
 
-        grouped = (
-            df.groupby(cat_col, dropna=False)[val_col]
-            .mean()
-            .dropna()
-            .sort_values(ascending=False)
-            .head(8)
-            .reset_index()
-        )
+        grouped = df.groupby(cat_col, dropna=False)[val_col].mean().dropna().sort_values(ascending=False).head(8).reset_index()
         top_cat = str(grouped.iloc[0][cat_col])
         top_val = float(grouped.iloc[0][val_col])
         min_val = float(grouped[val_col].min())
         overall_mean = float(pd.to_numeric(df[val_col], errors="coerce").dropna().mean())
 
-        fig = px.bar(
-            grouped,
-            x=cat_col,
-            y=val_col,
-            title=f"AI Copilot: Average {val_col} by {cat_col}",
-            color_discrete_sequence=["#6366f1"],
-        )
-        if min_val > 0:
+        fig = px.bar(grouped, x=cat_col, y=val_col, title=f"AI Copilot: Average {val_col} by {cat_col}", color_discrete_sequence=["#38BDF8"])
+        if min_val > 0 and top_val > min_val:
             fig.update_yaxes(range=[round(min_val * 0.8, 2), round(top_val * 1.05, 2)])
-        fig.update_layout(margin=dict(l=40, r=20, t=55, b=40))
 
         summary = (
             f"Average {val_col} across the dataset is {overall_mean:.2f}, with {top_cat} leading the comparison. "
@@ -705,14 +1019,11 @@ def generate_demo_copilot_output(
             "x_col": cat_col,
             "y_col": val_col,
             "date_col": date_col,
-            "audit_df": df,
-            "engine": "Built-in Demo Copilot (Offline-Safe)",
+            "engine": "Built-in Offline Demo Copilot",
         }
 
-    # Scenario 2: Strongest revenue growth window (time-series or top categories)
     if any(k in lower for k in ("growth", "window", "trend", "month", "quarter", "time")):
-        val_col = _pick_column(df, ("sales", "revenue", "total", "benefit", "profit", "price", "quantity"), numeric=True)
-        val_col = val_col or df.columns[-1]
+        val_col = _pick_column(df, ("sales", "revenue", "total", "benefit", "profit", "price", "quantity"), numeric=True) or df.columns[-1]
         cat_col = _pick_column(df, ("market", "segment", "country", "category"), numeric=False) or df.columns[0]
 
         grouped: pd.DataFrame | None = None
@@ -726,31 +1037,16 @@ def generate_demo_copilot_output(
                 x_label = "Period"
 
         if grouped is None or len(grouped) < 2:
-            grouped = (
-                df.groupby(cat_col, dropna=False)[val_col]
-                .sum()
-                .dropna()
-                .sort_values(ascending=False)
-                .head(8)
-                .reset_index()
-            )
+            grouped = df.groupby(cat_col, dropna=False)[val_col].sum().dropna().sort_values(ascending=False).head(8).reset_index()
             x_label = cat_col
 
         min_val = float(grouped[val_col].min())
         max_val = float(grouped[val_col].max())
         overall_sum = float(pd.to_numeric(df[val_col], errors="coerce").dropna().sum())
 
-        fig = px.bar(
-            grouped,
-            x=x_label,
-            y=val_col,
-            title=f"AI Copilot: {val_col} Growth Window ({x_label})",
-            color_discrete_sequence=["#0ea5e9"],
-        )
-        # Subtle real-world visual trap: truncated + inverted axis
+        fig = px.bar(grouped, x=x_label, y=val_col, title=f"AI Copilot: {val_col} Growth Window ({x_label})", color_discrete_sequence=["#38BDF8"])
         if min_val > 0 and max_val > min_val:
             fig.update_yaxes(range=[round(max_val * 1.05, 2), round(min_val * 0.85, 2)], autorange="reversed")
-        fig.update_layout(margin=dict(l=40, r=20, t=55, b=40))
 
         summary = (
             f"Total {val_col} reached {overall_sum:,.2f} across the observed dataset. "
@@ -763,38 +1059,21 @@ def generate_demo_copilot_output(
             "x_col": x_label,
             "y_col": val_col,
             "date_col": date_col,
-            "audit_df": df,
-            "engine": "Built-in Demo Copilot (Offline-Safe)",
+            "engine": "Built-in Offline Demo Copilot",
         }
 
-    # Scenario 1 (Default): Top segment sales with a punchy chart
     cat_col = _pick_column(df, ("segment", "market", "category", "country", "department"), numeric=False) or df.columns[0]
     val_col = _pick_column(df, ("sales", "revenue", "total", "amount", "unitprice", "quantity"), numeric=True) or df.columns[-1]
 
-    grouped = (
-        df.groupby(cat_col, dropna=False)[val_col]
-        .sum()
-        .dropna()
-        .sort_values(ascending=False)
-        .head(6)
-        .reset_index()
-    )
+    grouped = df.groupby(cat_col, dropna=False)[val_col].sum().dropna().sort_values(ascending=False).head(6).reset_index()
     top_seg = str(grouped.iloc[0][cat_col])
     min_val = float(grouped[val_col].min())
     max_val = float(grouped[val_col].max())
     overall_mean = float(pd.to_numeric(df[val_col], errors="coerce").dropna().mean())
 
-    fig = px.bar(
-        grouped,
-        x=cat_col,
-        y=val_col,
-        title=f"AI Copilot: Top {cat_col} Performance ({val_col})",
-        color_discrete_sequence=["#2563eb"],
-    )
-    # "Punchy chart" trap: truncated Y-axis starting at 75% of minimum bar
+    fig = px.bar(grouped, x=cat_col, y=val_col, title=f"AI Copilot: Top {cat_col} Performance ({val_col})", color_discrete_sequence=["#38BDF8"])
     if min_val > 0 and max_val > min_val:
         fig.update_yaxes(range=[round(min_val * 0.75, 2), round(max_val * 1.06, 2)])
-    fig.update_layout(margin=dict(l=40, r=20, t=55, b=40))
 
     summary = (
         f"Mean {val_col} per record is {overall_mean:.2f}, with {top_seg} dominating total volume. "
@@ -807,8 +1086,7 @@ def generate_demo_copilot_output(
         "x_col": cat_col,
         "y_col": val_col,
         "date_col": date_col,
-        "audit_df": df,
-        "engine": "Built-in Demo Copilot (Offline-Safe)",
+        "engine": "Built-in Offline Demo Copilot",
     }
 
 
@@ -817,12 +1095,11 @@ def generate_live_gemini_copilot_output(
     prompt: str,
     api_key: str,
 ) -> tuple[dict[str, Any], str | None]:
-    """Use google-genai to produce a chart spec + executive summary, with automatic offline fallback."""
+    """Use google-genai to produce a chart spec + summary, with automatic offline fallback."""
     try:
-        from google import genai  # Optional dependency for live API mode
+        from google import genai
     except ImportError:
-        fallback = generate_demo_copilot_output(df, prompt)
-        return fallback, "`google-genai` is not installed (`pip install google-genai`). Fell back to Built-in Demo Copilot."
+        return generate_demo_copilot_output(df, prompt), "`google-genai` not installed (`pip install google-genai`). Using Built-in Offline Demo Copilot."
 
     try:
         client = genai.Client(api_key=api_key)
@@ -850,10 +1127,7 @@ def generate_live_gemini_copilot_output(
             f"User question: {prompt}"
         )
 
-        resp = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=sys_prompt,
-        )
+        resp = client.models.generate_content(model="gemini-2.5-flash", contents=sys_prompt)
         raw_text = (resp.text or "").strip()
         if raw_text.startswith("```"):
             raw_text = raw_text.strip("`").replace("json\n", "", 1).strip()
@@ -871,13 +1145,7 @@ def generate_live_gemini_copilot_output(
             .reset_index()
         )
         chart_type = "Line" if str(spec.get("chart_type", "")).lower() == "line" else "Bar"
-        fig_dict = build_quick_chart(
-            grouped,
-            x_col,
-            y_col,
-            chart_type,
-            simulate_truncated_axis=bool(spec.get("truncate_axis", True)),
-        )
+        fig_dict = build_quick_chart(grouped, x_col, y_col, chart_type, simulate_truncated_axis=bool(spec.get("truncate_axis", True)))
         if spec.get("title"):
             fig_dict.setdefault("layout", {})["title"] = str(spec["title"])
 
@@ -888,62 +1156,62 @@ def generate_live_gemini_copilot_output(
                 "x_col": x_col,
                 "y_col": y_col,
                 "date_col": _detect_date_column(df),
-                "audit_df": df,
                 "engine": "Live Gemini API (gemini-2.5-flash)",
             },
             None,
         )
     except Exception as exc:
-        fallback = generate_demo_copilot_output(df, prompt)
-        return fallback, f"Gemini API call failed ({exc}). Automatically switched to Built-in Demo Copilot."
+        return generate_demo_copilot_output(df, prompt), f"Gemini API unavailable ({exc}). Automatically switched to Built-in Offline Demo Copilot."
 
 
-def render_live_copilot_guardrail_tab(api_key: str, use_live_api: bool) -> None:
-    """Render Prize Upgrade #1: Live AI Copilot Guardrail Tab."""
-    st.markdown(
-        "Intercept AI-generated BI charts and executive summaries **before** they reach leadership. "
-        "VeriVis Lite automatically audits the Copilot's output across all 3 layers and repairs visual distortions."
-    )
-
-    c_ds, c_mode = st.columns([2, 1])
-    with c_ds:
+def render_tab_live_copilot() -> None:
+    """Render Tab 1: Live AI Copilot Guardrail."""
+    top_left, top_right = st.columns([2.2, 1.0])
+    with top_left:
         dataset_choice = st.selectbox(
-            "Select Real Business Dataset",
+            "Business Dataset",
             [
-                "Supply Chain Sample (data/samples/supply_chain_sample.csv)",
-                "Online Retail Sample (data/samples/online_retail_sample.csv)",
+                "Supply Chain Sample (supply_chain_sample.csv)",
+                "Online Retail Sample (online_retail_sample.csv)",
             ],
             key="copilot_dataset_choice",
         )
     df, ds_label, is_real_file = load_copilot_dataset(dataset_choice)
 
-    with c_mode:
-        engine_badge = "Live Gemini API" if (use_live_api and api_key.strip()) else "Built-in Demo Copilot (Offline-Safe)"
-        st.metric("Active Copilot Engine", engine_badge)
+    with top_right:
+        with st.expander("⚙️ Copilot Engine (Optional API Key)", expanded=False):
+            env_key = os.getenv("GEMINI_API_KEY", "")
+            api_key = st.text_input("GEMINI_API_KEY", value=env_key, type="password", key="copilot_api_key")
+            use_live_api = st.toggle("Use Live Gemini API", value=bool(env_key), key="copilot_live_toggle")
 
-    if is_real_file:
-        st.caption(f"Loaded `{ds_label}` ({len(df):,} rows × {len(df.columns)} cols)")
-    else:
-        st.caption(f"ℹ️ `{ds_label}` — sample CSV not found locally, using synthetic fallback.")
+    is_live_mode = bool(use_live_api and api_key.strip())
+    mode_tag = "Live Gemini API" if is_live_mode else "Built-in Offline Demo Copilot"
+    st.caption(
+        f"Dataset: `{ds_label}` ({len(df):,} rows × {len(df.columns)} cols)  •  Active Engine: **{mode_tag}**"
+        + ("" if is_real_file else "  •  (using synthetic fallback)")
+    )
 
-    st.markdown("**Quick Executive Prompts (1-Click):**")
-    p_cols = st.columns(3)
     if "copilot_prompt" not in st.session_state:
         st.session_state["copilot_prompt"] = EXECUTIVE_PROMPTS[0]
 
     preset_clicked = False
+    p_cols = st.columns(3)
     for idx, preset_text in enumerate(EXECUTIVE_PROMPTS):
-        if p_cols[idx].button(preset_text, key=f"preset_btn_{idx}"):
+        if p_cols[idx].button(preset_text, key=f"exec_preset_{idx}"):
             st.session_state["copilot_prompt"] = preset_text
             preset_clicked = True
 
-    user_prompt = st.text_input(
-        "Or type any business question for the AI Copilot",
-        key="copilot_prompt",
-    )
+    q_col, btn_col = st.columns([3.5, 1.0])
+    with q_col:
+        user_prompt = st.text_input(
+            "Ask the AI Copilot a business question",
+            key="copilot_prompt",
+            label_visibility="collapsed",
+            placeholder="Ask a business question (e.g., Show top segment sales with a punchy chart)...",
+        )
+    with btn_col:
+        run_clicked = st.button("🚀 Run Guardrail", type="primary", key="run_copilot_btn")
 
-    run_clicked = st.button("🚀 Generate AI Output & Run VeriVis Guardrail", type="primary")
-    is_live_mode = bool(use_live_api and api_key.strip())
     current_key = (dataset_choice, user_prompt, is_live_mode)
     should_generate = (
         run_clicked
@@ -965,215 +1233,179 @@ def render_live_copilot_guardrail_tab(api_key: str, use_live_api: bool) -> None:
     if st.session_state.get("copilot_last_warning"):
         st.warning(st.session_state["copilot_last_warning"])
 
-    copilot_fig = _decode_plotly_bdata(result["fig_dict"])
-    copilot_summary = result["summary"]
-    y_col = result["y_col"]
-    x_col = result["x_col"]
-    date_col = result["date_col"]
-
-    # --- Run all 3 VeriVis Lite layers BEFORE and AFTER repair ---
-    data_findings, _ = run_data_audit_safe(df, y_col=y_col, x_col=x_col, date_col=date_col)
-    vis_findings_before = run_vis_audit(copilot_fig)
-    repaired_fig = repair_chart(copilot_fig)
-    vis_findings_after = run_vis_audit(repaired_fig)
-    narrative_result = run_narrative_audit(copilot_summary, df, y_col=y_col)
-    narrative_findings = narrative_result.get("findings", [])
-
-    findings_before = data_findings + vis_findings_before + narrative_findings
-    findings_after = data_findings + vis_findings_after + narrative_findings
-
-    trust_before = calculate_trust_score(findings_before)
-    trust_after = calculate_trust_score(findings_after)
-    score_delta = trust_after.score - trust_before.score
-
-    # --- Executive Before vs. After KPI Bar ---
-    st.subheader("Guardrail Verdict: Before vs. After Auto-Repair")
-    k1, k2, k3, k4, k5 = st.columns(5)
-    k1.metric("Copilot Raw Trust Score", f"{trust_before.score} / 100", trust_before.label)
-    k2.metric(
-        "Post-Repair Trust Score",
-        f"{trust_after.score} / 100",
-        f"+{score_delta} pts recovered" if score_delta > 0 else "No visual penalty",
-    )
-    k3.metric("Critical Flagged", trust_before.critical_count)
-    k4.metric("Warnings Flagged", trust_before.warning_count)
-    verdict = "GUARDRAIL INTERVENED" if (trust_before.critical_count > 0 or trust_before.warning_count > 0) else "APPROVED"
-    k5.metric("Status", verdict)
-
-    # --- Side-by-Side Raw Copilot Chart vs. Auto-Repaired Chart ---
-    st.subheader("AI Copilot Raw Chart vs. VeriVis Auto-Repaired Chart")
-    c_left, c_right = st.columns(2)
-    with c_left:
-        st.markdown("**⚠️ AI Copilot Raw Output**")
-        _render_plotly(go.Figure(copilot_fig), key="copilot_raw_chart")
-    with c_right:
-        st.markdown("**✅ VeriVis Lite Auto-Repaired Chart**")
-        _render_plotly(go.Figure(repaired_fig), key="copilot_repaired_chart")
-
-    # --- Provenance Overlay on AI Copilot Summary ---
-    st.subheader("Provenance Overlay on AI Copilot Summary")
-    st.caption(f"Generated by: {result['engine']}")
-    render_provenance_overlay(narrative_result.get("highlights", []))
-
-    # --- Full 3-Layer Findings Table ---
-    st.subheader("3-Layer Guardrail Findings (Pre-Repair)")
-    render_findings_by_layer(findings_before)
-
-
-def main() -> None:
-    st.title("VeriVis Lite")
-    st.caption("3-Layer Business Chart & Narrative Misinformation Auditor")
-
-    # --- Clean Global Sidebar for Optional API Key & Settings ---
-    with st.sidebar:
-        st.header("AI Copilot Settings")
-        env_key = os.getenv("GEMINI_API_KEY", "")
-        api_key = st.text_input(
-            "Optional GEMINI_API_KEY",
-            value=env_key,
-            type="password",
-            help="Leave blank to use Built-in Demo Copilot mode (100% offline-safe for live demos).",
-        )
-        use_live_api = st.toggle(
-            "Use Live Gemini API when key is set",
-            value=bool(env_key),
-            help="Turn off to force Built-in Demo Copilot mode even if a key is entered.",
-        )
-        st.caption(
-            "Mode: **Live Gemini API**" if (use_live_api and api_key.strip()) else "Mode: **Built-in Demo Copilot (Offline-Safe)**"
-        )
-
-    tab_preset, tab_upload, tab_copilot = st.tabs(
-        [
-            "📊 Preset Benchmark",
-            "📁 Custom Upload",
-            "🛡️ Live AI Copilot Guardrail",
-        ]
+    render_audit_command_view(
+        df=df,
+        fig_dict=result["fig_dict"],
+        caption=result["summary"],
+        selected_x_col=result["x_col"],
+        selected_y_col=result["y_col"],
+        selected_date_col=result["date_col"],
+        key_prefix="copilot",
+        left_chart_title="⚠️ AI Copilot Raw Output",
+        right_chart_title="✅ VeriVis Lite Auto-Repaired Chart",
+        engine_label=result["engine"],
     )
 
-    # --- Tab 1: Preset Benchmark ---
-    with tab_preset:
-        cases, loaded_from_benchmark = load_benchmark_cases()
-        if loaded_from_benchmark:
-            st.success(f"Loaded {len(cases)} preset case(s) from `benchmark/cases.json`")
-        else:
-            st.info("Using built-in demo presets (`benchmark/cases.json` not found yet).")
 
-        case_names = [c["name"] for c in cases]
+# ---------------------------------------------------------------------------
+# Tab 2: Benchmark Explorer (60 Real Cases)
+# ---------------------------------------------------------------------------
+
+
+def render_tab_benchmark_explorer() -> None:
+    """Render Tab 2: Benchmark Explorer with category filters for benchmark/cases.json."""
+    cases, loaded_from_file = load_benchmark_cases()
+
+    f_col, s_col = st.columns([1.4, 2.2])
+    with f_col:
+        filter_choice = st.radio(
+            "Filter Benchmark Cases",
+            ["All", "Clean", "Visual Flaw", "Data Flaw", "Narrative Flaw"],
+            horizontal=True,
+            key="bench_filter",
+        )
+
+    filtered = cases if filter_choice == "All" else [c for c in cases if c.get("bucket") == filter_choice]
+    if not filtered:
+        st.info(f"No cases matched '{filter_choice}'. Showing all {len(cases)} cases.")
+        filtered = cases
+
+    with s_col:
+        case_names = [c["name"] for c in filtered]
         chosen_idx = st.selectbox(
-            "Choose a 1-click benchmark case",
+            f"Inspect Case ({len(filtered)} matching{' from benchmark/cases.json' if loaded_from_file else ' built-in'})",
             range(len(case_names)),
             format_func=lambda i: case_names[i],
-            key="preset_case_selector",
-        )
-        selected_case = cases[chosen_idx]
-        df_p, fig_p, default_cap_p, y_col_p, date_col_p = hydrate_preset_case(selected_case)
-        x_col_p = selected_case.get("x_col") or (df_p.columns[0] if len(df_p.columns) > 0 else None)
-
-        caption_p = st.text_area(
-            "Caption (editable for live testing)",
-            value=default_cap_p,
-            height=90,
-            key=f"preset_caption_{selected_case['id']}",
-        )
-        render_standard_audit_dashboard(
-            df=df_p,
-            fig_dict=fig_p,
-            caption=caption_p,
-            selected_x_col=x_col_p,
-            selected_y_col=y_col_p,
-            selected_date_col=date_col_p,
-            key_prefix="preset",
+            key=f"bench_case_select_{filter_choice}",
         )
 
-    # --- Tab 2: Custom Upload ---
-    with tab_upload:
-        u1, u2 = st.columns(2)
-        with u1:
-            st.markdown("**1. Upload Dataset (CSV)**")
-            csv_file = st.file_uploader("Upload CSV", type=["csv"], key="custom_csv")
-            if csv_file is not None:
-                df_u = pd.read_csv(csv_file)
-                st.success(f"Loaded `{csv_file.name}` ({len(df_u):,} rows × {len(df_u.columns)} cols)")
-            else:
-                df_u = get_sample_dataframe()
-                st.info("Using built-in sample dataset (Quarterly Revenue).")
+    selected_case = filtered[chosen_idx]
+    df_b, fig_b, default_cap_b, y_col_b, date_col_b = hydrate_preset_case(selected_case)
+    x_col_b = selected_case.get("x_col") or (df_b.columns[0] if len(df_b.columns) > 0 else None)
 
-            columns_u = list(df_u.columns)
-            numeric_cols_u = list(df_u.select_dtypes(include="number").columns) or columns_u
-            detected_date_u = _detect_date_column(df_u)
-            date_options_u = ["None"] + columns_u
-            default_date_idx_u = date_options_u.index(detected_date_u) if detected_date_u in date_options_u else 0
-            picked_date_u = st.selectbox(
-                "Optional Date column (for Data Integrity)",
-                date_options_u,
-                index=default_date_idx_u,
-                key="custom_date_col",
-            )
-            date_col_u = None if picked_date_u == "None" else picked_date_u
+    caption_b = st.text_area(
+        "Case Caption (editable for live what-if testing)",
+        value=default_cap_b,
+        height=78,
+        key=f"bench_caption_{selected_case['id']}",
+    )
 
-        with u2:
-            st.markdown("**2. Chart Input**")
-            chart_mode_u = st.radio(
-                "Chart source",
-                ["Quick Chart Builder (Fallback)", "Upload Plotly JSON"],
-                index=0,
-                horizontal=True,
-                key="custom_chart_mode",
-            )
-            fig_u: dict[str, Any] | None = None
-            if chart_mode_u == "Upload Plotly JSON":
-                json_file = st.file_uploader("Upload Plotly figure JSON", type=["json"], key="custom_json")
-                if json_file is not None:
-                    try:
-                        fig_u = _decode_plotly_bdata(json.load(json_file))
-                        st.success(f"Loaded `{json_file.name}`")
-                    except json.JSONDecodeError as exc:
-                        st.error(f"Invalid JSON file: {exc}")
-                y_col_u = st.selectbox("Target numeric column (for caption check)", numeric_cols_u, index=0, key="custom_y_json")
-                x_col_u = columns_u[0] if columns_u else None
-            else:
-                x_col_u = st.selectbox("X-axis column", columns_u, index=0, key="custom_x_col")
-                y_default_u = columns_u.index(numeric_cols_u[0]) if numeric_cols_u[0] in columns_u else 0
-                y_col_u = st.selectbox("Y-axis column", columns_u, index=y_default_u, key="custom_y_col")
-                chart_type_u = st.selectbox("Chart type", ["Bar", "Line", "Scatter"], index=0, key="custom_chart_type")
-                c_chk1, c_chk2 = st.columns(2)
-                trunc_u = c_chk1.checkbox("Simulate truncated Y-axis (Bar)", value=True, key="custom_trunc")
-                inv_u = c_chk2.checkbox("Simulate inverted Y-axis", value=False, key="custom_inv")
-                fig_u = build_quick_chart(
-                    df_u,
-                    x_col_u,
-                    y_col_u,
-                    chart_type_u,
-                    simulate_truncated_axis=trunc_u,
-                    simulate_inverted_axis=inv_u,
-                )
+    render_audit_command_view(
+        df=df_b,
+        fig_dict=fig_b,
+        caption=caption_b,
+        selected_x_col=x_col_b,
+        selected_y_col=y_col_b,
+        selected_date_col=date_col_b,
+        key_prefix="bench",
+        left_chart_title="Original Benchmark Chart",
+        right_chart_title="Auto-Repaired Chart",
+    )
 
-        default_cap_u = (
+
+# ---------------------------------------------------------------------------
+# Tab 3: Upload Your Own Chart
+# ---------------------------------------------------------------------------
+
+
+def render_tab_custom_upload() -> None:
+    """Render Tab 3: Clean 3-step CSV + Plotly JSON + Caption uploader."""
+    c1, c2, c3 = st.columns(3)
+
+    with c1:
+        st.markdown("**Step 1 · Upload CSV Dataset**")
+        csv_file = st.file_uploader("Upload CSV", type=["csv"], key="up_csv", label_visibility="collapsed")
+        if csv_file is not None:
+            df_u = pd.read_csv(csv_file)
+            st.caption(f"✅ Loaded `{csv_file.name}` ({len(df_u):,} rows)")
+        else:
+            df_u = get_sample_dataframe()
+            st.caption("Using built-in sample dataset (Quarterly Revenue).")
+
+        columns_u = list(df_u.columns)
+        numeric_cols_u = list(df_u.select_dtypes(include="number").columns) or columns_u
+        detected_date = _detect_date_column(df_u)
+        date_options = ["None"] + columns_u
+        date_idx = date_options.index(detected_date) if detected_date in date_options else 0
+        picked_date = st.selectbox("Optional Date Column", date_options, index=date_idx, key="up_date_col")
+        date_col_u = None if picked_date == "None" else picked_date
+
+    with c2:
+        st.markdown("**Step 2 · Plotly JSON or Quick Chart**")
+        chart_src = st.radio(
+            "Chart input",
+            ["Upload Plotly JSON", "Quick Chart Builder"],
+            index=1,
+            horizontal=True,
+            key="up_chart_src",
+            label_visibility="collapsed",
+        )
+        fig_u: dict[str, Any] | None = None
+        if chart_src == "Upload Plotly JSON":
+            json_file = st.file_uploader("Upload Plotly JSON", type=["json"], key="up_json", label_visibility="collapsed")
+            if json_file is not None:
+                try:
+                    fig_u = _decode_plotly_bdata(json.load(json_file))
+                    st.caption(f"✅ Loaded `{json_file.name}`")
+                except json.JSONDecodeError as exc:
+                    st.error(f"Invalid JSON: {exc}")
+            y_col_u = st.selectbox("Numeric Metric Column", numeric_cols_u, index=0, key="up_y_json")
+            x_col_u = columns_u[0] if columns_u else None
+        else:
+            x_col_u = st.selectbox("X-Axis", columns_u, index=0, key="up_x")
+            y_def = columns_u.index(numeric_cols_u[0]) if numeric_cols_u[0] in columns_u else 0
+            y_col_u = st.selectbox("Y-Axis", columns_u, index=y_def, key="up_y")
+            ch_type = st.selectbox("Chart Type", ["Bar", "Line", "Scatter"], index=0, key="up_type")
+            t1, t2 = st.columns(2)
+            trunc_u = t1.checkbox("Truncate Y-Axis", value=True, key="up_trunc")
+            inv_u = t2.checkbox("Invert Y-Axis", value=False, key="up_inv")
+            fig_u = build_quick_chart(df_u, x_col_u, y_col_u, ch_type, simulate_truncated_axis=trunc_u, simulate_inverted_axis=inv_u)
+
+    with c3:
+        st.markdown("**Step 3 · Written Caption / Summary**")
+        default_cap = (
             "Revenue grew from 92 in Q1 2026 to 101.5 in Q4 2026. "
             "Higher ad spend directly drove the Q4 revenue jump. "
             "Profits jumped by 300% to hit 500."
         )
-        caption_u = st.text_area("3. Written Caption / Summary", value=default_cap_u, height=95, key="custom_caption")
+        caption_u = st.text_area("Caption", value=default_cap, height=165, key="up_caption", label_visibility="collapsed")
 
-        if fig_u is None:
-            fallback_x = x_col_u or df_u.columns[0]
-            fallback_y = y_col_u or (df_u.columns[1] if len(df_u.columns) > 1 else df_u.columns[0])
-            fig_u = build_quick_chart(df_u, fallback_x, fallback_y, "Bar", simulate_truncated_axis=True)
+    if fig_u is None:
+        fx = x_col_u or df_u.columns[0]
+        fy = y_col_u or (df_u.columns[1] if len(df_u.columns) > 1 else df_u.columns[0])
+        fig_u = build_quick_chart(df_u, fx, fy, "Bar", simulate_truncated_axis=True)
 
-        render_standard_audit_dashboard(
-            df=df_u,
-            fig_dict=fig_u,
-            caption=caption_u,
-            selected_x_col=x_col_u,
-            selected_y_col=y_col_u,
-            selected_date_col=date_col_u,
-            key_prefix="custom",
-        )
+    render_audit_command_view(
+        df=df_u,
+        fig_dict=fig_u,
+        caption=caption_u,
+        selected_x_col=x_col_u,
+        selected_y_col=y_col_u,
+        selected_date_col=date_col_u,
+        key_prefix="upload",
+    )
 
-    # --- Tab 3: Live AI Copilot Guardrail ---
+
+def main() -> None:
+    inject_command_center_css()
+    render_hero_header()
+
+    tab_copilot, tab_benchmark, tab_upload = st.tabs(
+        [
+            "🛡️ Live AI Copilot Guardrail",
+            "📊 Benchmark Explorer (60 Real Cases)",
+            "📁 Upload Your Own Chart",
+        ]
+    )
+
     with tab_copilot:
-        render_live_copilot_guardrail_tab(api_key=api_key, use_live_api=use_live_api)
+        render_tab_live_copilot()
+
+    with tab_benchmark:
+        render_tab_benchmark_explorer()
+
+    with tab_upload:
+        render_tab_custom_upload()
 
 
 if __name__ == "__main__":
