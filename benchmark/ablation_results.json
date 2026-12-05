@@ -1,0 +1,57 @@
+[
+  {
+    "config": "L1 Only (Data)",
+    "precision": 1.0,
+    "recall": 0.375,
+    "f1": 0.545,
+    "fpr": 0.0,
+    "tp": 15,
+    "fp": 0,
+    "fn": 25,
+    "tn": 20
+  },
+  {
+    "config": "L2 Only (Visual)",
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.667,
+    "fpr": 0.0,
+    "tp": 20,
+    "fp": 0,
+    "fn": 20,
+    "tn": 20
+  },
+  {
+    "config": "L3 Only (Narrative)",
+    "precision": 0.833,
+    "recall": 0.125,
+    "f1": 0.217,
+    "fpr": 0.05,
+    "tp": 5,
+    "fp": 1,
+    "fn": 35,
+    "tn": 19
+  },
+  {
+    "config": "L2 + L3 (No Data)",
+    "precision": 0.962,
+    "recall": 0.625,
+    "f1": 0.758,
+    "fpr": 0.05,
+    "tp": 25,
+    "fp": 1,
+    "fn": 15,
+    "tn": 19
+  },
+  {
+    "config": "Full VeriVis (L1+L2+L3)",
+    "precision": 0.976,
+    "recall": 1.0,
+    "f1": 0.988,
+    "fpr": 0.05,
+    "tp": 40,
+    "fp": 1,
+    "fn": 0,
+    "tn": 19
+  }
+]
