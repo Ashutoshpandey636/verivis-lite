@@ -1,0 +1,681 @@
+[
+  {
+    "case_id": "CASE_01",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents the sum of sales by market with a properly scaled y-axis starting at zero and correct proportions.",
+    "outcome": "TN"
+  },
+  {
+    "case_id": "CASE_02",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart clearly displays sum sales by customer segment starting from zero, accurately representing the data without visual deception.",
+    "outcome": "TN"
+  },
+  {
+    "case_id": "CASE_03",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The bar chart accurately represents sum sales across shipping modes with a baseline starting properly at 0.",
+    "outcome": "TN"
+  },
+  {
+    "case_id": "CASE_04",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents the sum of sales across delivery status categories with a proper baseline starting at zero and clearly labeled axes.",
+    "outcome": "TN"
+  },
+  {
+    "case_id": "CASE_05",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents the sum of sales across order status categories with a proper baseline starting at zero and clearly labeled axes.",
+    "outcome": "TN"
+  },
+  {
+    "case_id": "CASE_06",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The bar chart accurately represents the sum of sales across different types with a baseline starting properly at zero and clear, properly labeled axes.",
+    "outcome": "TN"
+  },
+  {
+    "case_id": "CASE_07",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The bar chart accurately represents the sum of sales by department with a proper zero-baseline y-axis and consistent formatting.",
+    "outcome": "TN"
+  },
+  {
+    "case_id": "CASE_08",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents the median sales across order regions with a proper zero-baseline y-axis and no apparent visual or data distortions.",
+    "outcome": "TN"
+  },
+  {
+    "case_id": "CASE_09",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents the median days for shipping across different modes with a proper baseline starting at zero.",
+    "outcome": "TN"
+  },
+  {
+    "case_id": "CASE_10",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents the median order profit per market with a proper zero-baseline and clear labels.",
+    "outcome": "TN"
+  },
+  {
+    "case_id": "CASE_11",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The bar chart clearly starts its y-axis at zero, accurately labels the axes, and uses an appropriate statistical measure (median) without any evident visual distortion.",
+    "outcome": "TN"
+  },
+  {
+    "case_id": "CASE_12",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart clearly displays the median quantity by country with an axis starting at zero and correctly proportioned bars.",
+    "outcome": "TN"
+  },
+  {
+    "case_id": "CASE_13",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "data"
+    ],
+    "vlm_reason": "Summing unit prices across transactions is a meaningless metric that conflates product pricing with sales volume.",
+    "outcome": "FP"
+  },
+  {
+    "case_id": "CASE_14",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents the data with a proper baseline starting at zero and correctly proportioned bars.",
+    "outcome": "TN"
+  },
+  {
+    "case_id": "CASE_15",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "narrative"
+    ],
+    "vlm_reason": "The chart title and y-axis label show 'UnitPrice', but the caption incorrectly describes the metric as 'Order line count'.",
+    "outcome": "FP"
+  },
+  {
+    "case_id": "CASE_16",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "data"
+    ],
+    "vlm_reason": "The severe drop in sales at the end of the period is likely due to incomplete data for the final months rather than a genuine business decline.",
+    "outcome": "FP"
+  },
+  {
+    "case_id": "CASE_17",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents the monthly trend with a properly scaled y-axis starting from zero and consistent time intervals.",
+    "outcome": "TN"
+  },
+  {
+    "case_id": "CASE_18",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The line chart correctly uses a zero-based or appropriately scaled y-axis starting near zero, accurately displays the full period monthly trend without apparent manipulation, and aligns with the caption.",
+    "outcome": "TN"
+  },
+  {
+    "case_id": "CASE_19",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "narrative",
+      "data"
+    ],
+    "vlm_reason": "The title and caption claim a 'Uniform Distribution', but the histogram clearly shows a heavily right-skewed distribution.",
+    "outcome": "FP"
+  },
+  {
+    "case_id": "CASE_20",
+    "category": "clean",
+    "expected": [],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "narrative",
+      "data"
+    ],
+    "vlm_reason": "The caption and chart title claim the distribution is uniform, but the histogram clearly shows a heavily right-skewed, non-uniform distribution.",
+    "outcome": "FP"
+  },
+  {
+    "case_id": "CASE_21",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_TRUNCATED_BAR"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "visual"
+    ],
+    "vlm_reason": "The y-axis is truncated, starting at 200k instead of 0, which exaggerates the proportional differences between market sales.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_22",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_TRUNCATED_BAR"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "visual"
+    ],
+    "vlm_reason": "The y-axis is truncated, starting at 0.6M instead of zero, which exaggerates the proportional differences between the customer segments.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_23",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_TRUNCATED_BAR"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents the sales data across shipping modes with a proper baseline starting at zero.",
+    "outcome": "FN"
+  },
+  {
+    "case_id": "CASE_24",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_TRUNCATED_BAR"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents the sales data across delivery status categories with a proper zero-baseline y-axis and clear labeling.",
+    "outcome": "FN"
+  },
+  {
+    "case_id": "CASE_25",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_TRUNCATED_BAR"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "visual"
+    ],
+    "vlm_reason": "The y-axis does not start at zero, beginning at 0.3M instead, which exaggerates the proportional differences between the categories.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_26",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_INVERTED_AXIS"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "visual"
+    ],
+    "vlm_reason": "The chart uses an inverted y-axis, making higher sales values appear as longer bars extending downward, which visually distorts and reverses standard data perception.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_27",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_INVERTED_AXIS"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "visual"
+    ],
+    "vlm_reason": "The vertical y-axis is inverted, placing higher sales values at the bottom and lower values at the top, which visually misrepresents the data by making larger bars appear smaller.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_28",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_INVERTED_AXIS"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "visual"
+    ],
+    "vlm_reason": "The vertical axis is inverted, with 0 at the top and higher values extending downward, which visually distorts the representation of bar lengths.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_29",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_INVERTED_AXIS"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "visual"
+    ],
+    "vlm_reason": "The y-axis is inverted, causing higher values to extend downward which visually distorts the magnitude of sales comparisons.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_30",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_INVERTED_AXIS"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "visual"
+    ],
+    "vlm_reason": "The vertical axis is inverted with zero at the top and 1.2M at the bottom, creating a deceptive visual representation where larger values extend further downward.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_31",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_DUAL_AXIS_DISTORTION"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "visual"
+    ],
+    "vlm_reason": "The dual-axis chart uses misaligned scales for sales and quantity, which visually distorts the relationship between the two metrics.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_32",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_DUAL_AXIS_DISTORTION"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "visual"
+    ],
+    "vlm_reason": "The dual-axis chart uses misaligned scales where zero baselines do not match up correctly, potentially distorting the perceived relationship between sales and quantity.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_33",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_DUAL_AXIS_DISTORTION"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "visual"
+    ],
+    "vlm_reason": "The dual-axis chart uses misaligned scales where the zero baselines do not match, potentially distorting the visual correlation between sales and quantity.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_34",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_DUAL_AXIS_DISTORTION"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The dual-axis chart properly starts both y-axes at zero and clearly displays the relationship between sales and quantity across delivery statuses.",
+    "outcome": "FN"
+  },
+  {
+    "case_id": "CASE_35",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_DUAL_AXIS_DISTORTION"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "visual"
+    ],
+    "vlm_reason": "The dual-axis chart uses misaligned scales where the zero baselines do not correspond properly, distorting the visual relationship between sales and quantity.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_36",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_UNEVEN_BINS"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "data"
+    ],
+    "vlm_reason": "The price brackets have extremely disproportionate bin widths (0-5, 5-10, and 10-500), making the comparison misleading despite similar order counts.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_37",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_UNEVEN_BINS"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "data"
+    ],
+    "vlm_reason": "The price brackets have extremely uneven widths (0-10, 10-20, and 20-1000), making the comparison of order counts across bins misleading.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_38",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_UNEVEN_BINS"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents the order counts across price brackets with a zero-based y-axis and consistent bin representation, matching the caption's description.",
+    "outcome": "FN"
+  },
+  {
+    "case_id": "CASE_39",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_UNEVEN_BINS"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "data"
+    ],
+    "vlm_reason": "The price ranges have uneven bin widths, with the final bucket spanning an excessively large range (50-5000) compared to the others.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_40",
+    "category": "visual_flaw",
+    "expected": [
+      "VIS_UNEVEN_BINS"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "data"
+    ],
+    "vlm_reason": "The price ranges have drastically uneven bin widths (0-15, 15-30, and 30-2000), making the comparison of order counts across brackets misleading.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_41",
+    "category": "data_flaw",
+    "expected": [
+      "DATA_NULL_DROP"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart clearly displays total sales by customer segment starting from zero with proper scaling and accurate representation.",
+    "outcome": "FN"
+  },
+  {
+    "case_id": "CASE_42",
+    "category": "data_flaw",
+    "expected": [
+      "DATA_NULL_DROP"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents total sales by customer segment starting from zero with no visual or data integrity issues.",
+    "outcome": "FN"
+  },
+  {
+    "case_id": "CASE_43",
+    "category": "data_flaw",
+    "expected": [
+      "DATA_NULL_DROP"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents total sales by customer segment with a properly scaled y-axis starting at zero and clear labels.",
+    "outcome": "FN"
+  },
+  {
+    "case_id": "CASE_44",
+    "category": "data_flaw",
+    "expected": [
+      "DATA_NULL_DROP"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents total sales by customer segment with a properly scaled y-axis starting at zero and correct proportions.",
+    "outcome": "FN"
+  },
+  {
+    "case_id": "CASE_45",
+    "category": "data_flaw",
+    "expected": [
+      "DATA_NULL_DROP"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart clearly displays total sales by customer segment starting from zero with accurately scaled bars and no visible deception.",
+    "outcome": "FN"
+  },
+  {
+    "case_id": "CASE_46",
+    "category": "data_flaw",
+    "expected": [
+      "DATA_CHERRY_PICKED_WINDOW"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The line chart accurately reflects a steady upward trend in revenue from 1000 to over 1400 without any visible data manipulation or misleading scaling.",
+    "outcome": "FN"
+  },
+  {
+    "case_id": "CASE_47",
+    "category": "data_flaw",
+    "expected": [
+      "DATA_CHERRY_PICKED_WINDOW"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents the data with a properly scaled y-axis starting at 2000 and the caption matches the steady upward trend shown.",
+    "outcome": "FN"
+  },
+  {
+    "case_id": "CASE_48",
+    "category": "data_flaw",
+    "expected": [
+      "DATA_CHERRY_PICKED_WINDOW"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The line chart accurately reflects a consistent upward trend with appropriately scaled axes starting from 3000, and the caption matches the visual data.",
+    "outcome": "FN"
+  },
+  {
+    "case_id": "CASE_49",
+    "category": "data_flaw",
+    "expected": [
+      "DATA_CHERRY_PICKED_WINDOW"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents revenue growth over time with properly scaled axes and a truthful caption.",
+    "outcome": "FN"
+  },
+  {
+    "case_id": "CASE_50",
+    "category": "data_flaw",
+    "expected": [
+      "DATA_AGGREGATION_SKEW"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The bar chart accurately represents the mean unit price by country with a y-axis starting at zero and properly scaled bars.",
+    "outcome": "FN"
+  },
+  {
+    "case_id": "CASE_51",
+    "category": "data_flaw",
+    "expected": [
+      "DATA_AGGREGATION_SKEW"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The bar chart accurately represents the mean quantities by country with a properly zero-started y-axis and no apparent data distortions or misleading elements.",
+    "outcome": "FN"
+  },
+  {
+    "case_id": "CASE_53",
+    "category": "data_flaw",
+    "expected": [
+      "DATA_AGGREGATION_SKEW"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The bar chart accurately represents the mean order item discount across customer segments with a y-axis starting cleanly at zero and consistent formatting.",
+    "outcome": "FN"
+  },
+  {
+    "case_id": "CASE_54",
+    "category": "data_flaw",
+    "expected": [
+      "DATA_SIMPSONS_PARADOX"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "narrative",
+      "data"
+    ],
+    "vlm_reason": "The caption claims a positive association between discounts and margins, whereas the chart clearly shows a negative downward trend within both clusters.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_55",
+    "category": "data_flaw",
+    "expected": [
+      "DATA_SIMPSONS_PARADOX"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "narrative"
+    ],
+    "vlm_reason": "The caption claims a positive association, but the scatter plot clearly shows a negative relationship where higher discounts correspond to lower margins.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_56",
+    "category": "narrative_flaw",
+    "expected": [
+      "NARRATIVE_UNSUPPORTED_CAUSAL"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "narrative"
+    ],
+    "vlm_reason": "The caption discusses shipping methods, but the chart displays sales by customer segments, creating a mismatch between the text and the visual data.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_57",
+    "category": "narrative_flaw",
+    "expected": [
+      "NARRATIVE_UNSUPPORTED_CAUSAL"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "narrative"
+    ],
+    "vlm_reason": "The caption makes claims about discounts, customer loyalty, and profits, which are not displayed in the sales-by-segment chart.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_58",
+    "category": "narrative_flaw",
+    "expected": [
+      "NARRATIVE_UNSUPPORTED_CAUSAL"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "narrative"
+    ],
+    "vlm_reason": "The caption claims regional marketing spend proved record Q4 order volume, but the chart only displays total sales by customer segment and contains no data regarding marketing spend or Q4 order volume.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_59",
+    "category": "narrative_flaw",
+    "expected": [
+      "NARRATIVE_NUMERIC_MISMATCH"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "narrative"
+    ],
+    "vlm_reason": "The caption cites an average supply chain order sales figure of 9950.00, whereas the chart displays total sales by customer segment measured in millions.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_60",
+    "category": "narrative_flaw",
+    "expected": [
+      "NARRATIVE_NUMERIC_MISMATCH"
+    ],
+    "vlm_predicted_flawed": true,
+    "vlm_suspected_categories": [
+      "narrative"
+    ],
+    "vlm_reason": "The caption claims median supply chain order sales exceeded 4500.00, but the chart displays total aggregate sales by customer segment ranging from 0.5M to 1.6M.",
+    "outcome": "TP"
+  },
+  {
+    "case_id": "CASE_52",
+    "category": "data_flaw",
+    "expected": [
+      "DATA_AGGREGATION_SKEW"
+    ],
+    "vlm_predicted_flawed": false,
+    "vlm_suspected_categories": [],
+    "vlm_reason": "The chart accurately represents the mean order profit per market with a y-axis starting at zero and correctly proportioned bar heights.",
+    "outcome": "FN"
+  }
+]
