@@ -30,6 +30,11 @@ from src.narrative_audit import run_narrative_audit
 from src.schema import Finding, calculate_trust_score, serialize_findings
 from src.vis_linter import repair_chart, run_vis_audit
 
+try:
+    from src.pdf_report import generate_audit_pdf
+except Exception:
+    generate_audit_pdf = None
+
 REPO_ROOT = Path(__file__).resolve().parent
 BENCHMARK_CASES_PATH = REPO_ROOT / "benchmark" / "cases.json"
 SUPPLY_CHAIN_PATH = REPO_ROOT / "data" / "samples" / "supply_chain_sample.csv"
@@ -759,6 +764,9 @@ def render_trust_overview(
     trust_after: Any,
     gauge_key: str,
     subtitle_note: str | None = None,
+    pdf_bytes: bytes | None = None,
+    pdf_filename: str = "verivis_audit_certificate.pdf",
+    download_key: str | None = None,
 ) -> None:
     """Render the Plotly Trust Score Gauge next to glass-style Before -> After KPI cards."""
     delta = trust_after.score - trust_before.score
@@ -797,8 +805,21 @@ def render_trust_overview(
             """,
             unsafe_allow_html=True,
         )
-        if subtitle_note:
-            st.caption(subtitle_note)
+        foot_l, foot_r = st.columns([1.6, 1.0])
+        with foot_l:
+            if subtitle_note:
+                st.caption(subtitle_note)
+        with foot_r:
+            if pdf_bytes is not None:
+                st.download_button(
+                    label="📄 Download Audit Certificate (PDF)",
+                    data=pdf_bytes,
+                    file_name=pdf_filename,
+                    mime="application/pdf",
+                    key=download_key or f"{gauge_key}_pdf_dl",
+                )
+            elif generate_audit_pdf is None:
+                st.caption("Install `fpdf2` (`pip install fpdf2`) to enable PDF export.")
 
 
 def render_provenance_overlay(highlights: list[dict[str, str]], engine_label: str | None = None) -> None:
@@ -912,6 +933,7 @@ def render_audit_command_view(
     left_chart_title: str = "Original Chart",
     right_chart_title: str = "Auto-Repaired Chart",
     engine_label: str | None = None,
+    case_title: str = "VeriVis Lite Audit",
 ) -> None:
     """Execute all 3 audit layers and render the unified Command Center view."""
     fig_dict = _decode_plotly_bdata(fig_dict)
@@ -936,7 +958,30 @@ def render_audit_command_view(
         if data_connected
         else "ℹ️ Layer 2 & Layer 3 active (`src/data_audit.py` placeholder shown)."
     )
-    render_trust_overview(trust_before, trust_after, gauge_key=f"{key_prefix}_gauge", subtitle_note=layer_note)
+    pdf_bytes: bytes | None = None
+    if generate_audit_pdf is not None:
+        try:
+            pdf_bytes = generate_audit_pdf(
+                case_title=case_title,
+                trust_summary=trust_before,
+                repaired_trust_summary=trust_after,
+                caption=caption,
+                highlights=narrative_result.get("highlights", []),
+                findings=findings_before,
+            )
+        except Exception:
+            pdf_bytes = None
+
+    safe_slug = "".join(ch if ch.isalnum() else "_" for ch in case_title.lower()).strip("_")[:40] or "audit"
+    render_trust_overview(
+        trust_before,
+        trust_after,
+        gauge_key=f"{key_prefix}_gauge",
+        subtitle_note=layer_note,
+        pdf_bytes=pdf_bytes,
+        pdf_filename=f"verivis_certificate_{safe_slug}.pdf",
+        download_key=f"{key_prefix}_pdf_download",
+    )
 
     st.markdown('<div class="vv-section-title">Side-by-Side Chart Verification</div>', unsafe_allow_html=True)
     c_left, c_right = st.columns(2)
@@ -1244,6 +1289,7 @@ def render_tab_live_copilot() -> None:
         left_chart_title="⚠️ AI Copilot Raw Output",
         right_chart_title="✅ VeriVis Lite Auto-Repaired Chart",
         engine_label=result["engine"],
+        case_title=f"AI Copilot: {user_prompt[:60]}",
     )
 
 
@@ -1300,6 +1346,7 @@ def render_tab_benchmark_explorer() -> None:
         key_prefix="bench",
         left_chart_title="Original Benchmark Chart",
         right_chart_title="Auto-Repaired Chart",
+        case_title=f"Benchmark: {selected_case['name']}",
     )
 
 
@@ -1383,6 +1430,7 @@ def render_tab_custom_upload() -> None:
         selected_y_col=y_col_u,
         selected_date_col=date_col_u,
         key_prefix="upload",
+        case_title=f"Custom Chart: {y_col_u or 'Dataset'}",
     )
 
 

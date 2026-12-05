@@ -1,16 +1,36 @@
 # Core web app & visualization
+
 streamlit>=1.38.0,<2.0.0
+
 plotly>=5.22.0,<6.0.0
 
+
+
 # Data & statistical auditing
+
 pandas>=2.2.0,<3.0.0
+
 duckdb>=1.0.0,<2.0.0
+
 scipy>=1.13.0,<2.0.0
 
+
+
 # Shared contract validation & configuration
+
 pydantic>=2.7.0,<3.0.0
+
 python-dotenv>=1.0.1,<2.0.0
 
-# LLM API client (uncomment in Days 8-10 for caption claim extraction)
+
+
+# Executive Audit Certificate PDF export (pure Python, Streamlit Cloud safe)
+
+fpdf2>=2.7.9,<3.0.0
+
+
+
+# LLM API client (optional for Live Gemini Copilot mode)
+
 # google-genai>=0.3.0
-# openai>=1.40.0
+
