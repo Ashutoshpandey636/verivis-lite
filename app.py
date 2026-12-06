@@ -1873,7 +1873,7 @@ def main() -> None:
     _render_html(
         '<div class="vv-footer">'
         '<span style="color:#38BDF8;font-weight:600;">VeriVis Lite</span> &bull; '
-        'MCARP31 Master&rsquo;s Research Project &nbsp;|&nbsp; '
+        'Research Project &nbsp;|&nbsp; '
         'Built by <strong>Paridhi Sureka</strong> (Data Integrity &amp; Empirical Evaluation) &amp; '
         '<strong>Ashutosh Pandey</strong> (Visual Linter, Narrative &amp; App)'
         '</div>'
