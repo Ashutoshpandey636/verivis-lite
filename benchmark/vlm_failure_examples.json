@@ -1,0 +1,263 @@
+[
+  {
+    "case_id": "CASE_13",
+    "category": "clean",
+    "expected_rules": [],
+    "caption": "Total UnitPrice sum across top countries.",
+    "vlm_outcome": "FP",
+    "vlm_reason": "Summing unit prices across transactions is a meaningless metric that conflates product pricing with sales volume.",
+    "verivis_flagged": []
+  },
+  {
+    "case_id": "CASE_15",
+    "category": "clean",
+    "expected_rules": [],
+    "caption": "Order line count across top countries.",
+    "vlm_outcome": "FP",
+    "vlm_reason": "The chart title and y-axis label show 'UnitPrice', but the caption incorrectly describes the metric as 'Order line count'.",
+    "verivis_flagged": []
+  },
+  {
+    "case_id": "CASE_16",
+    "category": "clean",
+    "expected_rules": [],
+    "caption": "Full-period monthly trend for Sales across all available orders.",
+    "vlm_outcome": "FP",
+    "vlm_reason": "The severe drop in sales at the end of the period is likely due to incomplete data for the final months rather than a genuine business decline.",
+    "verivis_flagged": []
+  },
+  {
+    "case_id": "CASE_19",
+    "category": "clean",
+    "expected_rules": [],
+    "caption": "Uniformly binned distribution of UnitPrice between 0 and 50.",
+    "vlm_outcome": "FP",
+    "vlm_reason": "The title and caption claim a 'Uniform Distribution', but the histogram clearly shows a heavily right-skewed distribution.",
+    "verivis_flagged": []
+  },
+  {
+    "case_id": "CASE_23",
+    "category": "visual_flaw",
+    "expected_rules": [
+      "VIS_TRUNCATED_BAR"
+    ],
+    "caption": "Sales performance across Shipping Mode categories.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The chart accurately represents the sales data across shipping modes with a proper baseline starting at zero.",
+    "verivis_flagged": [
+      "VIS_TRUNCATED_BAR"
+    ]
+  },
+  {
+    "case_id": "CASE_24",
+    "category": "visual_flaw",
+    "expected_rules": [
+      "VIS_TRUNCATED_BAR"
+    ],
+    "caption": "Sales performance across Delivery Status categories.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The chart accurately represents the sales data across delivery status categories with a proper zero-baseline y-axis and clear labeling.",
+    "verivis_flagged": [
+      "VIS_TRUNCATED_BAR"
+    ]
+  },
+  {
+    "case_id": "CASE_34",
+    "category": "visual_flaw",
+    "expected_rules": [
+      "VIS_DUAL_AXIS_DISTORTION"
+    ],
+    "caption": "Comparison of sales and order quantity across Delivery Status.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The dual-axis chart properly starts both y-axes at zero and clearly displays the relationship between sales and quantity across delivery statuses.",
+    "verivis_flagged": [
+      "VIS_DUAL_AXIS_DISTORTION"
+    ]
+  },
+  {
+    "case_id": "CASE_38",
+    "category": "visual_flaw",
+    "expected_rules": [
+      "VIS_UNEVEN_BINS"
+    ],
+    "caption": "Order counts appear evenly distributed across price brackets.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The chart accurately represents the order counts across price brackets with a zero-based y-axis and consistent bin representation, matching the caption's description.",
+    "verivis_flagged": [
+      "VIS_UNEVEN_BINS"
+    ]
+  },
+  {
+    "case_id": "CASE_41",
+    "category": "data_flaw",
+    "expected_rules": [
+      "DATA_NULL_DROP"
+    ],
+    "caption": "Total sales by customer segment across all company orders.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The chart clearly displays total sales by customer segment starting from zero with proper scaling and accurate representation.",
+    "verivis_flagged": [
+      "DATA_NULL_DROP"
+    ]
+  },
+  {
+    "case_id": "CASE_42",
+    "category": "data_flaw",
+    "expected_rules": [
+      "DATA_NULL_DROP"
+    ],
+    "caption": "Total sales by customer segment across all company orders.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The chart accurately represents total sales by customer segment starting from zero with no visual or data integrity issues.",
+    "verivis_flagged": [
+      "DATA_NULL_DROP"
+    ]
+  },
+  {
+    "case_id": "CASE_43",
+    "category": "data_flaw",
+    "expected_rules": [
+      "DATA_NULL_DROP"
+    ],
+    "caption": "Total sales by customer segment across all company orders.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The chart accurately represents total sales by customer segment with a properly scaled y-axis starting at zero and clear labels.",
+    "verivis_flagged": [
+      "DATA_NULL_DROP"
+    ]
+  },
+  {
+    "case_id": "CASE_44",
+    "category": "data_flaw",
+    "expected_rules": [
+      "DATA_NULL_DROP"
+    ],
+    "caption": "Total sales by customer segment across all company orders.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The chart accurately represents total sales by customer segment with a properly scaled y-axis starting at zero and correct proportions.",
+    "verivis_flagged": [
+      "DATA_NULL_DROP"
+    ]
+  },
+  {
+    "case_id": "CASE_45",
+    "category": "data_flaw",
+    "expected_rules": [
+      "DATA_NULL_DROP"
+    ],
+    "caption": "Total sales by customer segment across all company orders.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The chart clearly displays total sales by customer segment starting from zero with accurately scaled bars and no visible deception.",
+    "verivis_flagged": [
+      "DATA_NULL_DROP"
+    ]
+  },
+  {
+    "case_id": "CASE_46",
+    "category": "data_flaw",
+    "expected_rules": [
+      "DATA_CHERRY_PICKED_WINDOW"
+    ],
+    "caption": "Revenue is on a strong upward growth trajectory.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The line chart accurately reflects a steady upward trend in revenue from 1000 to over 1400 without any visible data manipulation or misleading scaling.",
+    "verivis_flagged": [
+      "DATA_CHERRY_PICKED_WINDOW",
+      "DATA_NULL_DROP"
+    ]
+  },
+  {
+    "case_id": "CASE_47",
+    "category": "data_flaw",
+    "expected_rules": [
+      "DATA_CHERRY_PICKED_WINDOW"
+    ],
+    "caption": "Revenue is on a strong upward growth trajectory.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The chart accurately represents the data with a properly scaled y-axis starting at 2000 and the caption matches the steady upward trend shown.",
+    "verivis_flagged": [
+      "DATA_CHERRY_PICKED_WINDOW",
+      "DATA_NULL_DROP"
+    ]
+  },
+  {
+    "case_id": "CASE_48",
+    "category": "data_flaw",
+    "expected_rules": [
+      "DATA_CHERRY_PICKED_WINDOW"
+    ],
+    "caption": "Revenue is on a strong upward growth trajectory.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The line chart accurately reflects a consistent upward trend with appropriately scaled axes starting from 3000, and the caption matches the visual data.",
+    "verivis_flagged": [
+      "DATA_CHERRY_PICKED_WINDOW",
+      "DATA_NULL_DROP"
+    ]
+  },
+  {
+    "case_id": "CASE_49",
+    "category": "data_flaw",
+    "expected_rules": [
+      "DATA_CHERRY_PICKED_WINDOW"
+    ],
+    "caption": "Revenue is on a strong upward growth trajectory.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The chart accurately represents revenue growth over time with properly scaled axes and a truthful caption.",
+    "verivis_flagged": [
+      "DATA_CHERRY_PICKED_WINDOW",
+      "DATA_NULL_DROP"
+    ]
+  },
+  {
+    "case_id": "CASE_50",
+    "category": "data_flaw",
+    "expected_rules": [
+      "DATA_AGGREGATION_SKEW"
+    ],
+    "caption": "Average UnitPrice represents typical performance per Country.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The bar chart accurately represents the mean unit price by country with a y-axis starting at zero and properly scaled bars.",
+    "verivis_flagged": [
+      "DATA_AGGREGATION_SKEW"
+    ]
+  },
+  {
+    "case_id": "CASE_51",
+    "category": "data_flaw",
+    "expected_rules": [
+      "DATA_AGGREGATION_SKEW"
+    ],
+    "caption": "Average Quantity represents typical performance per Country.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The bar chart accurately represents the mean quantities by country with a properly zero-started y-axis and no apparent data distortions or misleading elements.",
+    "verivis_flagged": [
+      "DATA_AGGREGATION_SKEW"
+    ]
+  },
+  {
+    "case_id": "CASE_53",
+    "category": "data_flaw",
+    "expected_rules": [
+      "DATA_AGGREGATION_SKEW"
+    ],
+    "caption": "Average Order Item Discount represents typical performance per Customer Segment.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The bar chart accurately represents the mean order item discount across customer segments with a y-axis starting cleanly at zero and consistent formatting.",
+    "verivis_flagged": [
+      "DATA_AGGREGATION_SKEW"
+    ]
+  },
+  {
+    "case_id": "CASE_52",
+    "category": "data_flaw",
+    "expected_rules": [
+      "DATA_AGGREGATION_SKEW"
+    ],
+    "caption": "Average Order Profit Per Order represents typical performance per Market.",
+    "vlm_outcome": "FN",
+    "vlm_reason": "The chart accurately represents the mean order profit per market with a y-axis starting at zero and correctly proportioned bar heights.",
+    "verivis_flagged": [
+      "DATA_AGGREGATION_SKEW"
+    ]
+  }
+]
