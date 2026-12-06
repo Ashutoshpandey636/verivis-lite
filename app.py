@@ -1762,7 +1762,7 @@ def main() -> None:
         '<div class="vv-footer">'
         'Built by <strong>Paridhi Sureka</strong> (Data Integrity &amp; Empirical Evaluation) &amp; '
         '<strong>Ashutosh Pandey</strong> (Visual Linter &amp; App) &bull; '
-        '<span style="color:#38BDF8;font-weight:600;">MCARP31 Research Project</span>'
+        '<span style="color:#38BDF8;font-weight:600;">Research Project</span>'
         '</div>'
     )
 
