@@ -161,6 +161,17 @@ def inject_command_center_css() -> None:
             padding: 16px 18px;
             margin-bottom: 12px;
         }
+        .vv-finding-col-card {
+            background: rgba(17, 24, 39, 0.75);
+            border: 1px solid #1E293B;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
+            min-height: 460px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
         .vv-kpi-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -432,10 +443,12 @@ def build_trust_gauge(score: int, label: str) -> go.Figure:
 
     fig = go.Figure(
         go.Indicator(
-            mode="gauge+number",
+            mode="gauge",
             value=score,
-            number={"suffix": "", "font": {"size": 40, "color": "#F8FAFC", "family": "Inter, sans-serif"}},
-            title={"text": f"<b>Trust Score</b><br><span style='font-size:12px;color:{bar_color}'>{label}</span>", "font": {"size": 14, "color": "#94A3B8"}},
+            title={
+                "text": f"<b>Trust Score</b><br><span style='font-size:12px;color:{bar_color}'>{label}</span>",
+                "font": {"size": 14, "color": "#94A3B8"},
+            },
             gauge={
                 "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#475569", "tickfont": {"color": "#94A3B8", "size": 10}},
                 "bar": {"color": bar_color, "thickness": 0.72},
@@ -450,12 +463,21 @@ def build_trust_gauge(score: int, label: str) -> go.Figure:
             },
         )
     )
+    fig.add_annotation(
+        x=0.5,
+        y=0.22,
+        xref="paper",
+        yref="paper",
+        text=f"<b>{score}</b>",
+        showarrow=False,
+        font=dict(size=42, color="#F8FAFC", family="Inter, sans-serif"),
+    )
     fig.update_layout(
         template="plotly_dark",
         paper_bgcolor="rgba(17,24,39,0.75)",
         plot_bgcolor="rgba(0,0,0,0)",
         height=240,
-        margin=dict(t=56, b=10, l=20, r=20),
+        margin=dict(t=55, b=15, l=25, r=25),
     )
     return fig
 
@@ -761,36 +783,84 @@ def _pick_column(df: pd.DataFrame, preferred_substrings: tuple[str, ...], numeri
     return str(cols[0]) if cols else None
 
 
+def apply_filter_spec_safe(raw_df: pd.DataFrame, filter_spec: Any) -> pd.DataFrame:
+    """Apply Person A's benchmark filter_spec using benchmark.run_eval.apply_filter_spec with safe fallback."""
+    if not filter_spec:
+        return raw_df
+    try:
+        from benchmark.run_eval import apply_filter_spec  # Owned by Person A
+
+        filtered = apply_filter_spec(raw_df, filter_spec)
+        if isinstance(filtered, pd.DataFrame):
+            return filtered
+    except Exception:
+        pass
+
+    df_out = raw_df.copy()
+    if not isinstance(filter_spec, dict):
+        return df_out
+    try:
+        if "query" in filter_spec and isinstance(filter_spec["query"], str):
+            df_out = df_out.query(filter_spec["query"])
+        if "drop_col" in filter_spec and filter_spec["drop_col"] in df_out.columns:
+            val = filter_spec.get("drop_val")
+            if val is not None:
+                df_out = df_out[df_out[filter_spec["drop_col"]] != val]
+        if "date_col" in filter_spec and filter_spec["date_col"] in df_out.columns:
+            dt = pd.to_datetime(df_out[filter_spec["date_col"]], errors="coerce")
+            if filter_spec.get("start_date"):
+                df_out = df_out[dt >= pd.to_datetime(filter_spec["start_date"])]
+                dt = pd.to_datetime(df_out[filter_spec["date_col"]], errors="coerce")
+            if filter_spec.get("end_date"):
+                df_out = df_out[dt <= pd.to_datetime(filter_spec["end_date"])]
+        if "head" in filter_spec and isinstance(filter_spec["head"], int):
+            df_out = df_out.head(filter_spec["head"])
+        if "sample_frac" in filter_spec:
+            df_out = df_out.sample(frac=float(filter_spec["sample_frac"]), random_state=42)
+    except Exception:
+        return raw_df
+    return df_out if not df_out.empty else raw_df
+
+
 def run_data_audit_safe(
-    df: pd.DataFrame,
+    raw_df: pd.DataFrame,
+    plotted_df: pd.DataFrame | None = None,
     y_col: str | None = None,
     x_col: str | None = None,
     date_col: str | None = None,
+    agg_used: str = "sum",
 ) -> tuple[list[dict[str, Any]], bool]:
-    """Safely invoke Person A's src.data_audit.run_data_audit regardless of optional kwargs."""
+    """Safely invoke Person A's src.data_audit.run_data_audit with raw_df + plotted_df."""
+    effective_plotted = plotted_df if plotted_df is not None else raw_df
     try:
         from src import data_audit  # Owned by Person A
 
         if hasattr(data_audit, "run_data_audit"):
             fn = data_audit.run_data_audit
             sig = inspect.signature(fn)
-            kwargs: dict[str, Any] = {}
+            params = sig.parameters
             candidate_args = {
+                "raw_df": raw_df,
+                "plotted_df": effective_plotted,
+                "df": raw_df,
+                "x_col": x_col,
+                "group_col": x_col,
+                "category_col": x_col,
                 "y_col": y_col,
                 "value_col": y_col,
                 "metric_col": y_col,
                 "target_col": y_col,
-                "x_col": x_col,
-                "group_col": x_col,
-                "category_col": x_col,
                 "date_col": date_col,
                 "time_col": date_col,
+                "agg_used": agg_used,
+                "agg": agg_used,
             }
-            for param_name in sig.parameters:
-                if param_name in candidate_args:
-                    kwargs[param_name] = candidate_args[param_name]
-
-            raw_findings = fn(df, **kwargs)
+            kwargs = {name: candidate_args[name] for name in params if name in candidate_args}
+            if "raw_df" in params:
+                raw_findings = fn(**kwargs)
+            else:
+                kwargs.pop("df", None)
+                raw_findings = fn(raw_df, **kwargs)
             return serialize_findings(raw_findings), True
     except ImportError:
         pass
@@ -814,7 +884,7 @@ def run_data_audit_safe(
             severity="pass",
             title="Data audit awaiting Person A's module",
             explanation="Merge src/data_audit.py to enable Layer 1 statistical & SQL integrity checks.",
-            evidence={"stub": True, "rows": int(len(df)), "columns": list(df.columns)},
+            evidence={"stub": True, "rows": int(len(raw_df)), "columns": list(raw_df.columns)},
         )
     ]
     return serialize_findings(placeholder), False
@@ -868,7 +938,8 @@ def render_trust_overview(
                 </div>
             </div>
             """)
-        foot_l, foot_r = st.columns([1.6, 1.0])
+        _render_html("<div style='height:12px;'></div>")
+        foot_l, foot_r = st.columns([1.5, 1.1], vertical_alignment="center")
         with foot_l:
             if subtitle_note:
                 st.caption(subtitle_note)
@@ -880,6 +951,7 @@ def render_trust_overview(
                     file_name=pdf_filename,
                     mime="application/pdf",
                     key=download_key or f"{gauge_key}_pdf_dl",
+                    use_container_width=True,
                 )
             elif generate_audit_pdf is None:
                 st.caption("Install `fpdf2` (`pip install fpdf2`) to enable PDF export.")
@@ -969,7 +1041,7 @@ def render_three_column_findings(findings: list[dict[str, Any]]) -> None:
 
         with col:
             _render_html(f"""
-                <div class="vv-card">
+                <div class="vv-finding-col-card">
                     <div class="vv-layer-col-header">
                         <span>{layer_title}</span>
                         <span class="vv-badge {header_badge_cls}">{header_badge_txt}</span>
@@ -994,12 +1066,20 @@ def render_audit_command_view(
     right_chart_title: str = "Auto-Repaired Chart",
     engine_label: str | None = None,
     case_title: str = "VeriVis Lite Audit",
+    plotted_df: pd.DataFrame | None = None,
+    agg_used: str = "sum",
 ) -> None:
     """Execute all 3 audit layers and render the unified Command Center view."""
     fig_dict = _decode_plotly_bdata(fig_dict)
+    effective_plotted_df = plotted_df if plotted_df is not None else df
 
     data_findings, data_connected = run_data_audit_safe(
-        df, y_col=selected_y_col, x_col=selected_x_col, date_col=selected_date_col
+        raw_df=df,
+        plotted_df=effective_plotted_df,
+        y_col=selected_y_col,
+        x_col=selected_x_col,
+        date_col=selected_date_col,
+        agg_used=agg_used,
     )
     vis_findings_before = run_vis_audit(fig_dict)
     repaired_fig_dict = repair_chart(fig_dict)
@@ -1125,6 +1205,7 @@ def generate_demo_copilot_output(df: pd.DataFrame, prompt: str) -> dict[str, Any
             "y_col": val_col,
             "date_col": date_col,
             "engine": "Built-in Offline Demo Copilot",
+            "agg_used": "mean",
         }
 
     if any(k in lower for k in ("growth", "window", "trend", "month", "quarter", "time")):
@@ -1262,6 +1343,7 @@ def generate_live_gemini_copilot_output(
                 "y_col": y_col,
                 "date_col": _detect_date_column(df),
                 "engine": "Live Gemini API (gemini-2.5-flash)",
+                "agg_used": agg,
             },
             None,
         )
@@ -1271,7 +1353,7 @@ def generate_live_gemini_copilot_output(
 
 def render_tab_live_copilot() -> None:
     """Render Tab 1: Live AI Copilot Guardrail."""
-    top_left, top_right = st.columns([2.2, 1.0])
+    top_left, top_right = st.columns([2.2, 1], vertical_alignment="bottom")
     with top_left:
         dataset_choice = st.selectbox(
             "Business Dataset",
@@ -1302,11 +1384,11 @@ def render_tab_live_copilot() -> None:
     preset_clicked = False
     p_cols = st.columns(3)
     for idx, preset_text in enumerate(EXECUTIVE_PROMPTS):
-        if p_cols[idx].button(preset_text, key=f"exec_preset_{idx}"):
+        if p_cols[idx].button(preset_text, key=f"exec_preset_{idx}", use_container_width=True):
             st.session_state["copilot_prompt"] = preset_text
             preset_clicked = True
 
-    q_col, btn_col = st.columns([3.5, 1.0])
+    q_col, btn_col = st.columns([4.5, 1], vertical_alignment="bottom")
     with q_col:
         user_prompt = st.text_input(
             "Ask the AI Copilot a business question",
@@ -1315,7 +1397,7 @@ def render_tab_live_copilot() -> None:
             placeholder="Ask a business question (e.g., Show top segment sales with a punchy chart)...",
         )
     with btn_col:
-        run_clicked = st.button("🚀 Run Guardrail", type="primary", key="run_copilot_btn")
+        run_clicked = st.button("🚀 Run Guardrail", type="primary", key="run_copilot_btn", use_container_width=True)
 
     current_key = (dataset_choice, user_prompt, is_live_mode)
     should_generate = (
@@ -1350,6 +1432,8 @@ def render_tab_live_copilot() -> None:
         right_chart_title="✅ VeriVis Lite Auto-Repaired Chart",
         engine_label=result["engine"],
         case_title=f"AI Copilot: {user_prompt[:60]}",
+        plotted_df=df,
+        agg_used=str(result.get("agg_used", "sum")),
     )
 
 
@@ -1387,7 +1471,15 @@ def render_tab_benchmark_explorer() -> None:
 
     selected_case = filtered[chosen_idx]
     df_b, fig_b, default_cap_b, y_col_b, date_col_b = hydrate_preset_case(selected_case)
-    x_col_b = selected_case.get("x_col") or (df_b.columns[0] if len(df_b.columns) > 0 else None)
+    raw_case = selected_case.get("raw", {}) if isinstance(selected_case.get("raw"), dict) else {}
+    x_col_b = (
+        raw_case.get("x_col")
+        or raw_case.get("x_column")
+        or selected_case.get("x_col")
+        or (df_b.columns[0] if len(df_b.columns) > 0 else None)
+    )
+    plotted_df_b = apply_filter_spec_safe(df_b, raw_case.get("filter_spec"))
+    agg_used_b = str(raw_case.get("agg_used") or raw_case.get("agg") or "sum")
 
     caption_b = st.text_area(
         "Case Caption (editable for live what-if testing)",
@@ -1407,6 +1499,8 @@ def render_tab_benchmark_explorer() -> None:
         left_chart_title="Original Benchmark Chart",
         right_chart_title="Auto-Repaired Chart",
         case_title=f"Benchmark: {selected_case['name']}",
+        plotted_df=plotted_df_b,
+        agg_used=agg_used_b,
     )
 
 
@@ -1416,66 +1510,69 @@ def render_tab_benchmark_explorer() -> None:
 
 
 def render_tab_custom_upload() -> None:
-    """Render Tab 3: Clean 3-step CSV + Plotly JSON + Caption uploader."""
+    """Render Tab 3: Clean 3-step CSV + Plotly JSON + Caption uploader in matching bordered cards."""
     c1, c2, c3 = st.columns(3)
 
     with c1:
-        st.markdown("**Step 1 · Upload CSV Dataset**")
-        csv_file = st.file_uploader("Upload CSV", type=["csv"], key="up_csv", label_visibility="collapsed")
-        if csv_file is not None:
-            df_u = pd.read_csv(csv_file)
-            st.caption(f"✅ Loaded `{csv_file.name}` ({len(df_u):,} rows)")
-        else:
-            df_u = get_sample_dataframe()
-            st.caption("Using built-in sample dataset (Quarterly Revenue).")
+        with st.container(border=True):
+            st.markdown("**Step 1 · Upload CSV Dataset**")
+            csv_file = st.file_uploader("Upload CSV", type=["csv"], key="up_csv", label_visibility="collapsed")
+            if csv_file is not None:
+                df_u = pd.read_csv(csv_file)
+                st.caption(f"✅ Loaded `{csv_file.name}` ({len(df_u):,} rows)")
+            else:
+                df_u = get_sample_dataframe()
+                st.caption("Using built-in sample dataset (Quarterly Revenue).")
 
-        columns_u = list(df_u.columns)
-        numeric_cols_u = list(df_u.select_dtypes(include="number").columns) or columns_u
-        detected_date = _detect_date_column(df_u)
-        date_options = ["None"] + columns_u
-        date_idx = date_options.index(detected_date) if detected_date in date_options else 0
-        picked_date = st.selectbox("Optional Date Column", date_options, index=date_idx, key="up_date_col")
-        date_col_u = None if picked_date == "None" else picked_date
+            columns_u = list(df_u.columns)
+            numeric_cols_u = list(df_u.select_dtypes(include="number").columns) or columns_u
+            detected_date = _detect_date_column(df_u)
+            date_options = ["None"] + columns_u
+            date_idx = date_options.index(detected_date) if detected_date in date_options else 0
+            picked_date = st.selectbox("Optional Date Column", date_options, index=date_idx, key="up_date_col")
+            date_col_u = None if picked_date == "None" else picked_date
 
     with c2:
-        st.markdown("**Step 2 · Plotly JSON or Quick Chart**")
-        chart_src = st.radio(
-            "Chart input",
-            ["Upload Plotly JSON", "Quick Chart Builder"],
-            index=1,
-            horizontal=True,
-            key="up_chart_src",
-            label_visibility="collapsed",
-        )
-        fig_u: dict[str, Any] | None = None
-        if chart_src == "Upload Plotly JSON":
-            json_file = st.file_uploader("Upload Plotly JSON", type=["json"], key="up_json", label_visibility="collapsed")
-            if json_file is not None:
-                try:
-                    fig_u = _decode_plotly_bdata(json.load(json_file))
-                    st.caption(f"✅ Loaded `{json_file.name}`")
-                except json.JSONDecodeError as exc:
-                    st.error(f"Invalid JSON: {exc}")
-            y_col_u = st.selectbox("Numeric Metric Column", numeric_cols_u, index=0, key="up_y_json")
-            x_col_u = columns_u[0] if columns_u else None
-        else:
-            x_col_u = st.selectbox("X-Axis", columns_u, index=0, key="up_x")
-            y_def = columns_u.index(numeric_cols_u[0]) if numeric_cols_u[0] in columns_u else 0
-            y_col_u = st.selectbox("Y-Axis", columns_u, index=y_def, key="up_y")
-            ch_type = st.selectbox("Chart Type", ["Bar", "Line", "Scatter"], index=0, key="up_type")
-            t1, t2 = st.columns(2)
-            trunc_u = t1.checkbox("Truncate Y-Axis", value=True, key="up_trunc")
-            inv_u = t2.checkbox("Invert Y-Axis", value=False, key="up_inv")
-            fig_u = build_quick_chart(df_u, x_col_u, y_col_u, ch_type, simulate_truncated_axis=trunc_u, simulate_inverted_axis=inv_u)
+        with st.container(border=True):
+            st.markdown("**Step 2 · Plotly JSON or Quick Chart**")
+            chart_src = st.radio(
+                "Chart input",
+                ["Upload Plotly JSON", "Quick Chart Builder"],
+                index=1,
+                horizontal=True,
+                key="up_chart_src",
+                label_visibility="collapsed",
+            )
+            fig_u: dict[str, Any] | None = None
+            if chart_src == "Upload Plotly JSON":
+                json_file = st.file_uploader("Upload Plotly JSON", type=["json"], key="up_json", label_visibility="collapsed")
+                if json_file is not None:
+                    try:
+                        fig_u = _decode_plotly_bdata(json.load(json_file))
+                        st.caption(f"✅ Loaded `{json_file.name}`")
+                    except json.JSONDecodeError as exc:
+                        st.error(f"Invalid JSON: {exc}")
+                y_col_u = st.selectbox("Numeric Metric Column", numeric_cols_u, index=0, key="up_y_json")
+                x_col_u = columns_u[0] if columns_u else None
+            else:
+                x_col_u = st.selectbox("X-Axis", columns_u, index=0, key="up_x")
+                y_def = columns_u.index(numeric_cols_u[0]) if numeric_cols_u[0] in columns_u else 0
+                y_col_u = st.selectbox("Y-Axis", columns_u, index=y_def, key="up_y")
+                ch_type = st.selectbox("Chart Type", ["Bar", "Line", "Scatter"], index=0, key="up_type")
+                t1, t2 = st.columns(2)
+                trunc_u = t1.checkbox("Truncate Y-Axis", value=True, key="up_trunc")
+                inv_u = t2.checkbox("Invert Y-Axis", value=False, key="up_inv")
+                fig_u = build_quick_chart(df_u, x_col_u, y_col_u, ch_type, simulate_truncated_axis=trunc_u, simulate_inverted_axis=inv_u)
 
     with c3:
-        st.markdown("**Step 3 · Written Caption / Summary**")
-        default_cap = (
-            "Revenue grew from 92 in Q1 2026 to 101.5 in Q4 2026. "
-            "Higher ad spend directly drove the Q4 revenue jump. "
-            "Profits jumped by 300% to hit 500."
-        )
-        caption_u = st.text_area("Caption", value=default_cap, height=165, key="up_caption", label_visibility="collapsed")
+        with st.container(border=True):
+            st.markdown("**Step 3 · Written Caption / Summary**")
+            default_cap = (
+                "Revenue grew from 92 in Q1 2026 to 101.5 in Q4 2026. "
+                "Higher ad spend directly drove the Q4 revenue jump. "
+                "Profits jumped by 300% to hit 500."
+            )
+            caption_u = st.text_area("Caption", value=default_cap, height=195, key="up_caption", label_visibility="collapsed")
 
     if fig_u is None:
         fx = x_col_u or df_u.columns[0]
@@ -1491,6 +1588,8 @@ def render_tab_custom_upload() -> None:
         selected_date_col=date_col_u,
         key_prefix="upload",
         case_title=f"Custom Chart: {y_col_u or 'Dataset'}",
+        plotted_df=df_u,
+        agg_used="sum",
     )
 
 
@@ -1760,9 +1859,10 @@ def main() -> None:
 
     _render_html(
         '<div class="vv-footer">'
+        '<span style="color:#38BDF8;font-weight:600;">VeriVis Lite</span> &bull; '
+        ' Research Project &nbsp;|&nbsp; '
         'Built by <strong>Paridhi Sureka</strong> (Data Integrity &amp; Empirical Evaluation) &amp; '
-        '<strong>Ashutosh Pandey</strong> (Visual Linter &amp; App) &bull; '
-        '<span style="color:#38BDF8;font-weight:600;">MCARP31 Research Project</span>'
+        '<strong>Ashutosh Pandey</strong> (Visual Linter, Narrative &amp; App)'
         '</div>'
     )
 
