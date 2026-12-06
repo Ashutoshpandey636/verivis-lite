@@ -161,16 +161,26 @@ def inject_command_center_css() -> None:
             padding: 16px 18px;
             margin-bottom: 12px;
         }
+        .vv-findings-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            align-items: stretch;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 960px) {
+            .vv-findings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
         .vv-finding-col-card {
             background: rgba(17, 24, 39, 0.75);
             border: 1px solid #1E293B;
             border-radius: 12px;
             padding: 16px 18px;
-            margin-bottom: 12px;
-            min-height: 460px;
-            height: 100%;
             display: flex;
             flex-direction: column;
+            box-sizing: border-box;
         }
         .vv-kpi-grid {
             display: grid;
@@ -1010,8 +1020,8 @@ def render_three_column_findings(findings: list[dict[str, Any]]) -> None:
         ("narrative", "📝 Narrative Claims"),
     ]
 
-    cols = st.columns(3)
-    for col, (layer_key, layer_title) in zip(cols, layer_defs):
+    grid_columns_html: list[str] = []
+    for layer_key, layer_title in layer_defs:
         subset = [f for f in findings if f.get("layer") == layer_key]
         issue_count = sum(1 for f in subset if f.get("severity") in ("critical", "warning"))
         header_badge_cls = "vv-badge-crit" if any(f.get("severity") == "critical" for f in subset) else ("vv-badge-warn" if issue_count > 0 else "vv-badge-pass")
@@ -1039,16 +1049,19 @@ def render_three_column_findings(findings: list[dict[str, Any]]) -> None:
                     """
                 )
 
-        with col:
-            _render_html(f"""
-                <div class="vv-finding-col-card">
-                    <div class="vv-layer-col-header">
-                        <span>{layer_title}</span>
-                        <span class="vv-badge {header_badge_cls}">{header_badge_txt}</span>
-                    </div>
-                    {"".join(cards_html)}
+        grid_columns_html.append(
+            f"""
+            <div class="vv-finding-col-card">
+                <div class="vv-layer-col-header">
+                    <span>{layer_title}</span>
+                    <span class="vv-badge {header_badge_cls}">{header_badge_txt}</span>
                 </div>
-                """)
+                {"".join(cards_html)}
+            </div>
+            """
+        )
+
+    _render_html(f'<div class="vv-findings-grid">{"".join(grid_columns_html)}</div>')
 
     with st.expander("Inspect Raw Evidence JSON (Technical Details)"):
         st.json(findings)
@@ -1514,7 +1527,7 @@ def render_tab_custom_upload() -> None:
     c1, c2, c3 = st.columns(3)
 
     with c1:
-        with st.container(border=True):
+        with st.container(border=True, height=440):
             st.markdown("**Step 1 · Upload CSV Dataset**")
             csv_file = st.file_uploader("Upload CSV", type=["csv"], key="up_csv", label_visibility="collapsed")
             if csv_file is not None:
@@ -1533,7 +1546,7 @@ def render_tab_custom_upload() -> None:
             date_col_u = None if picked_date == "None" else picked_date
 
     with c2:
-        with st.container(border=True):
+        with st.container(border=True, height=440):
             st.markdown("**Step 2 · Plotly JSON or Quick Chart**")
             chart_src = st.radio(
                 "Chart input",
@@ -1565,7 +1578,7 @@ def render_tab_custom_upload() -> None:
                 fig_u = build_quick_chart(df_u, x_col_u, y_col_u, ch_type, simulate_truncated_axis=trunc_u, simulate_inverted_axis=inv_u)
 
     with c3:
-        with st.container(border=True):
+        with st.container(border=True, height=440):
             st.markdown("**Step 3 · Written Caption / Summary**")
             default_cap = (
                 "Revenue grew from 92 in Q1 2026 to 101.5 in Q4 2026. "
@@ -1860,7 +1873,7 @@ def main() -> None:
     _render_html(
         '<div class="vv-footer">'
         '<span style="color:#38BDF8;font-weight:600;">VeriVis Lite</span> &bull; '
-        ' Research Project &nbsp;|&nbsp; '
+        'MCARP31 Master&rsquo;s Research Project &nbsp;|&nbsp; '
         'Built by <strong>Paridhi Sureka</strong> (Data Integrity &amp; Empirical Evaluation) &amp; '
         '<strong>Ashutosh Pandey</strong> (Visual Linter, Narrative &amp; App)'
         '</div>'
