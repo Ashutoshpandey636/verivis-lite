@@ -1,16 +1,40 @@
-# Core web app & visualization
+# Core web app & interactive visualization
+
 streamlit>=1.38.0,<2.0.0
+
 plotly>=5.22.0,<6.0.0
 
-# Data & statistical auditing
+
+
+# Data, SQL & statistical auditing
+
 pandas>=2.2.0,<3.0.0
+
 duckdb>=1.0.0,<2.0.0
+
 scipy>=1.13.0,<2.0.0
 
-# Shared contract validation & configuration
+
+
+# Schema validation & environment config
+
 pydantic>=2.7.0,<3.0.0
+
 python-dotenv>=1.0.1,<2.0.0
 
-# LLM API client (uncomment in Days 8-10 for caption claim extraction)
-# google-genai>=0.3.0
-# openai>=1.40.0
+
+
+# PDF Audit Certificate & benchmark plotting
+
+fpdf2>=2.7.9,<3.0.0
+
+matplotlib>=3.9.0,<4.0.0
+
+pillow>=10.4.0,<12.0.0
+
+
+
+# Live Gemini Copilot API (optional; app runs offline-safe without an API key)
+
+google-genai>=0.3.0
+
