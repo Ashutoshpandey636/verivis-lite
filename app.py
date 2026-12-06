@@ -287,6 +287,20 @@ def inject_command_center_css() -> None:
             letter-spacing: -0.01em;
         }
 
+        /* Sleek Co-Authors Footer */
+        .vv-footer {
+            border-top: 1px solid #1E293B;
+            margin-top: 28px;
+            padding: 14px 8px 4px 8px;
+            text-align: center;
+            font-size: 0.84rem;
+            color: #94A3B8;
+        }
+        .vv-footer strong {
+            color: #E2E8F0;
+            font-weight: 600;
+        }
+
         /* Refine Streamlit Tabs */
         button[data-baseweb="tab"] {
             font-weight: 600 !important;
@@ -440,8 +454,8 @@ def build_trust_gauge(score: int, label: str) -> go.Figure:
         template="plotly_dark",
         paper_bgcolor="rgba(17,24,39,0.75)",
         plot_bgcolor="rgba(0,0,0,0)",
-        height=220,
-        margin=dict(l=22, r=22, t=42, b=14),
+        height=240,
+        margin=dict(t=56, b=10, l=20, r=20),
     )
     return fig
 
@@ -1743,6 +1757,14 @@ def main() -> None:
 
     with tab_research:
         render_tab_research_results()
+
+    _render_html(
+        '<div class="vv-footer">'
+        'Built by <strong>Paridhi Sureka</strong> (Data Integrity &amp; Empirical Evaluation) &amp; '
+        '<strong>Ashutosh Pandey</strong> (Visual Linter &amp; App) &bull; '
+        '<span style="color:#38BDF8;font-weight:600;">MCARP31 Research Project</span>'
+        '</div>'
+    )
 
 
 if __name__ == "__main__":
